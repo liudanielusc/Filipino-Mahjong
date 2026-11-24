@@ -1,0 +1,179 @@
+name: iOS release (TestFlight upload)
+
+# Builds the Release configuration on a GitHub macOS runner (Xcode 26+), signs it with Apple's cloud-managed signing
+# through an App Store Connect API key, and uploads it to App Store Connect, where it appears in TestFlight.
+# No Mac is needed. Nothing here runs on pull requests or ordinary pushes. Setup: docs/RELEASE.md.
+#
+# How a release is selected:
+#   - push a tag  ios-v<version>-<build>  e.g. ios-v0.1.0-1  on a commit that is ALREADY ON main, or
+#   - Actions > iOS release > Run workflow on main, entering version and build.
+# The version and build number come only from that tag/input; the commit SHA is stamped into the app (PMGitCommit)
+# and checked in the archive before anything is uploaded.
+#
+# Security:
+#   - the `app-store` environment holds the secrets and admits only main and tags matching ios-v*. Pushing the tag or
+#     dispatching this workflow IS the owner's approval: the upload starts at once. Only the owner does either;
+#   - secrets are given only to the steps that sign/upload, never to npm install, tests or the web build;
+#   - third-party actions are pinned to full commit SHAs; the job token is read-only.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Marketing version, e.g. 0.1.0'
+        required: true
+      build:
+        description: 'Build number (integer, higher than any build already uploaded for this version)'
+        required: true
+  push:
+    tags: ['ios-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Archive, sign, upload to App Store Connect
+    runs-on: macos-latest
+    timeout-minutes: 60
+    environment: app-store
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0 # needed to prove the commit is on main
+          persist-credentials: false
+
+      - name: Select version, build number and commit
+        id: rel
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_BUILD: ${{ inputs.build }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            tag="${GITHUB_REF_NAME}"
+            [[ "$tag" =~ ^ios-v([0-9]+\.[0-9]+\.[0-9]+)-([0-9]+)$ ]] || { echo "::error::Tag $tag must look like ios-v0.1.0-1"; exit 1; }
+            version="${BASH_REMATCH[1]}"; build="${BASH_REMATCH[2]}"
+          else
+            [ "$GITHUB_REF_NAME" = "main" ] || { echo "::error::Manual releases run on main only (got $GITHUB_REF_NAME)"; exit 1; }
+            [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version must look like 0.1.0"; exit 1; }
+            [[ "$INPUT_BUILD" =~ ^[0-9]+$ ]] || { echo "::error::build must be an integer"; exit 1; }
+            version="$INPUT_VERSION"; build="$INPUT_BUILD"
+          fi
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_SHA is not on main. Release only reviewed, merged commits."; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "### iOS release candidate" >> "$GITHUB_STEP_SUMMARY"
+          echo "- commit \`$GITHUB_SHA\` (on main)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- version **$version**, build **$build**" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # No secrets in any step below until "API key file".
+      - name: Install, test, build web app, sync iOS
+        run: npm ci && npx vitest run && npx vite build && npx cap sync ios
+
+      - name: Configuration gate
+        run: node scripts/check-mobile-config.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Xcode version (App Store requires Xcode 26 or later)
+        run: |
+          xcodebuild -version
+          major=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
+          [ "$major" -ge 26 ] || { echo "::error::Xcode $major is below the App Store minimum (26)"; exit 1; }
+
+      - name: Required secrets present
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          missing=""
+          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do [ -n "${!v}" ] || missing="$missing $v"; done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing secrets in the app-store environment:$missing. See docs/RELEASE.md."
+            exit 1
+          fi
+
+      - name: API key file
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
+
+      - name: Archive (Release, signed via cloud-managed signing)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          VERSION: ${{ steps.rel.outputs.version }}
+          BUILD: ${{ steps.rel.outputs.build }}
+        run: |
+          set -o pipefail
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" PM_GIT_COMMIT="$GITHUB_SHA" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -40 # job log only (secret-masked)
+
+      - name: Verify the archive is the intended release
+        env:
+          VERSION: ${{ steps.rel.outputs.version }}
+          BUILD: ${{ steps.rel.outputs.build }}
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app/Info.plist"
+          v() { /usr/libexec/PlistBuddy -c "Print :$1" "$P"; }
+          [ "$(v CFBundleIdentifier)" = "io.github.liudanielusc.pinoymahjong" ] || { echo "::error::bundle ID $(v CFBundleIdentifier)"; exit 1; }
+          [ "$(v CFBundleShortVersionString)" = "$VERSION" ] || { echo "::error::version $(v CFBundleShortVersionString) != $VERSION"; exit 1; }
+          [ "$(v CFBundleVersion)" = "$BUILD" ] || { echo "::error::build $(v CFBundleVersion) != $BUILD"; exit 1; }
+          [ "$(v PMGitCommit)" = "$GITHUB_SHA" ] || { echo "::error::archived commit $(v PMGitCommit) != $GITHUB_SHA"; exit 1; }
+          [ "$(v CAPACITOR_DEBUG)" = "false" ] || { echo "::error::CAPACITOR_DEBUG is not false"; exit 1; }
+          codesign --verify --deep --strict "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          echo "- archive verified: bundle ID, version, build, commit, debug off, signature" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Export and upload to App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUILD: ${{ steps.rel.outputs.build }}
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/export.log"
+          # Success only if xcodebuild says so; a failed upload must never read as a success.
+          grep -q "EXPORT SUCCEEDED" "$RUNNER_TEMP/export.log" || { echo "::error::Upload did not report EXPORT SUCCEEDED"; exit 1; }
+          echo "- uploaded build $BUILD; it appears in App Store Connect > TestFlight after Apple's processing (usually 5-30 min)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the key file
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

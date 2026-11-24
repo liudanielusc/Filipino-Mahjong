@@ -1,0 +1,43 @@
+import type { GameSession } from '../persistence/session';
+import { describeProgress } from '../engine/progression';
+import { Tile } from './tiles/Tile';
+
+interface Props {
+  saved: GameSession | null;
+  onContinue: () => void;
+  onNewGame: () => void;
+  onTutorial: () => void;
+  onStats: () => void;
+  onRules: () => void;
+}
+
+export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onStats, onRules }: Props) {
+  return (
+    <div className="screen home">
+      <div className="home__card">
+        <div className="home__tiles" aria-hidden="true">
+          <Tile kind={4} size="meld" />
+          <Tile kind={13} size="meld" joker />
+          <Tile kind={22} size="meld" />
+          <Tile kind={34} size="meld" />
+        </div>
+        <h1 className="home__title">Pinoy Mahjong</h1>
+        <p className="home__sub">Filipino Mahjong · 16 tiles · jokers · máno and ambitions</p>
+        <div className="home__actions">
+          {saved && (
+            <button className="btn btn--primary btn--big" onClick={onContinue}>
+              Continue
+              <span className="btn__sub">{saved.match.rules.name} · {describeProgress(saved.match.progress, saved.match.rules)}</span>
+            </button>
+          )}
+          <button className={`btn btn--big${saved ? '' : ' btn--primary'}`} onClick={onNewGame}>New game</button>
+          <div className="home__row">
+            <button className="btn btn--ghost" onClick={onTutorial}>How to play</button>
+            <button className="btn btn--ghost" onClick={onStats}>Statistics</button>
+            <button className="btn btn--ghost" onClick={onRules}>Rules</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
