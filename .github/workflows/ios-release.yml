@@ -5,7 +5,7 @@ name: iOS release (TestFlight upload)
 # No Mac is needed. Nothing here runs on pull requests or ordinary pushes. Setup: docs/RELEASE.md.
 #
 # How a release is selected:
-#   - push a tag  ios-v<version>-<build>  e.g. ios-v0.1.0-1  on a commit that is ALREADY ON main, or
+#   - push a tag  ios-v<version>-<build>  e.g. ios-v1.0.0-1  on a commit that is ALREADY ON main, or
 #   - Actions > iOS release > Run workflow on main, entering version and build.
 # The version and build number come only from that tag/input; the commit SHA is stamped into the app (PMGitCommit)
 # and checked in the archive before anything is uploaded.
@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Marketing version, e.g. 0.1.0'
+        description: 'Marketing version, e.g. 1.0.0'
         required: true
       build:
         description: 'Build number (integer, higher than any build already uploaded for this version)'
@@ -55,11 +55,11 @@ jobs:
           set -euo pipefail
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
             tag="${GITHUB_REF_NAME}"
-            [[ "$tag" =~ ^ios-v([0-9]+\.[0-9]+\.[0-9]+)-([0-9]+)$ ]] || { echo "::error::Tag $tag must look like ios-v0.1.0-1"; exit 1; }
+            [[ "$tag" =~ ^ios-v([0-9]+\.[0-9]+\.[0-9]+)-([0-9]+)$ ]] || { echo "::error::Tag $tag must look like ios-v1.0.0-1"; exit 1; }
             version="${BASH_REMATCH[1]}"; build="${BASH_REMATCH[2]}"
           else
             [ "$GITHUB_REF_NAME" = "main" ] || { echo "::error::Manual releases run on main only (got $GITHUB_REF_NAME)"; exit 1; }
-            [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version must look like 0.1.0"; exit 1; }
+            [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version must look like 1.0.0"; exit 1; }
             [[ "$INPUT_BUILD" =~ ^[0-9]+$ ]] || { echo "::error::build must be an integer"; exit 1; }
             version="$INPUT_VERSION"; build="$INPUT_BUILD"
           fi

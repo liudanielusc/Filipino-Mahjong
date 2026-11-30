@@ -72,8 +72,8 @@ Screenshots, simulation JSON and performance JSON land in `qa-artifacts/` (git-i
    secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`. See docs/RELEASE.md.
 6. TestFlight build (this **is** the upload approval):
    ```bash
-   git tag ios-v0.1.0-1 main
-   git push origin ios-v0.1.0-1
+   git tag ios-v1.0.0-1 main
+   git push origin ios-v1.0.0-1
    ```
 7. Test on a real iPhone (docs/RELEASE.md "Before App Store review"), fill in the listing from docs/STORE_LISTING.md,
    publish docs/PRIVACY.md and add its URL, answer the age-rating questionnaire, then submit for review — only on
@@ -86,7 +86,7 @@ Screenshots, simulation JSON and performance JSON land in `qa-artifacts/` (git-i
 - **After the PR is merged:** `git revert -m 1 <merge-sha>` on `main` (or revert the squash commit) and push with
   approval.
 - **A bad TestFlight build:** expire it in App Store Connect → TestFlight; fix, then tag a higher build number
-  (`ios-v0.1.0-2`). Build numbers can never be reused.
+  (`ios-v1.0.0-2`). Build numbers can never be reused.
 - **After App Store release:** submit a fixed version with a higher version number. Use "Remove from sale" in App
   Store Connect only for a serious problem.
 - **Dependencies:** `package-lock.json` is committed; `git checkout <sha> -- package.json package-lock.json && npm ci`

@@ -1,6 +1,6 @@
 {
   "name": "pinoy-mahjong",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Filipino (Pinoy) Mahjong: a four-player game against AI opponents, with a configurable house-rules engine.",

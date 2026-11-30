@@ -33,8 +33,8 @@ upload, so change it now if you want a different one: `capacitor.config.ts`, `sc
 ## Each TestFlight build
 
 ```bash
-git tag ios-v0.1.0-1      # on a commit already on main; raise the build number every upload
-git push origin ios-v0.1.0-1
+git tag ios-v1.0.0-1      # on a commit already on main; raise the build number every upload
+git push origin ios-v1.0.0-1
 ```
 
 Or use Actions → iOS release → Run workflow on `main`. Pushing the tag or running the workflow **is** the approval:
