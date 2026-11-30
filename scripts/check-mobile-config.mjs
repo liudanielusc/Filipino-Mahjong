@@ -23,6 +23,10 @@ const pbx = read('ios/App/App.xcodeproj/project.pbxproj');
 need(/PrivacyInfo\.xcprivacy in Resources \*\/,/.test(pbx), 'PrivacyInfo.xcprivacy is not in the App target resources');
 need(!/TARGETED_DEVICE_FAMILY = "1,2"/.test(pbx), 'TARGETED_DEVICE_FAMILY must be 1 (iPhone only) in every configuration');
 need(pbx.includes(`PRODUCT_BUNDLE_IDENTIFIER = ${APP_ID};`), `project bundle ID must be ${APP_ID}`);
+// Release must define CAPACITOR_DEBUG = false explicitly: an undefined setting expands to "" in Info.plist and the
+// release workflow's archive check requires the literal "false".
+need(/CAPACITOR_DEBUG = false;/.test(pbx), 'Release build settings must set CAPACITOR_DEBUG = false');
+need(/IPHONEOS_DEPLOYMENT_TARGET = 15\.0;/.test(pbx), 'deployment target must match Capacitor 8 (iOS 15.0)');
 need(existsSync('ios/App/App/PrivacyInfo.xcprivacy'), 'ios/App/App/PrivacyInfo.xcprivacy missing');
 need(read('ios/App/App/PrivacyInfo.xcprivacy').includes('NSPrivacyAccessedAPICategoryUserDefaults'), 'privacy manifest must declare UserDefaults (Preferences plugin)');
 need(existsSync('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png'), 'app icon missing');
