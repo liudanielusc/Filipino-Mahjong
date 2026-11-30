@@ -101,7 +101,7 @@ Test files are under `tests/` and are abbreviated below:
 | WIN-02 | Siete pares: 7 pairs + 1 báhay. Chow or pung by default; quad as two pairs; at most one exposed meld [S][1]. | on | solver "siete pares" ×6 |
 | WIN-03 | Honors never form chows. | — | solver "never chows across suits or with honors" |
 | WIN-04 | A win on a gift tile, or on the last tile, is flagged. | — | hand "gift-tile win is flagged"; gaps WIN-04 |
-| WIN-05 | Minimum hand (optional): a win below it is never offered. | none | scoring "minimum hand"; fuzz bigAmbitionsMin |
+| WIN-05 | Minimum hand (optional): a win below it is never offered. The hand's own value counts (ambitions, flowers, flat amounts), not the máno bonus (QA-25) [D]. | none | scoring "minimum hand", "QA-25"; fuzz bigAmbitionsMin; combos sim |
 | WIN-06 | Every reading of a win is checked against the winner's actual tiles. | — | fuzz `checkWinReadings` (every simulated win); `regressions.test.ts` QA-22 (drawn tile laid in a beauty set, then self-draw win) |
 
 ## Scoring and payments (quarter-units)

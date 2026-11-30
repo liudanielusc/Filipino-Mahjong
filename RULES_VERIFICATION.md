@@ -65,7 +65,7 @@ No row is **Fail**.
 | WIN-07 | Visayan Beauty (one of each dragon) and NEWS (one of each wind) pay ½ instantly and only in the first go-around; NEWS takes a gift. | MV | `visayan.*`, legal.ts (`turnsTaken === 0`) | Declared from the hand on the first turn. | hand "beauty…"; regressions QA-22; 10,000-game Visayan sim | Pass, with one gap: **U1** |
 | WIN-07c | MV: Beauty may also be completed by seizing the left player's discard in the first round ("taken in turn, similar to chow"). | MV only | not implemented: Beauty is declared from tiles in hand | — | — | **Unresolved** (U1) |
 | WIN-08 | Iloilo "Ngo-ngo" (three of the four winds). | MV comment | not supported | — | — | Documented as not supported (regional) |
-| WIN-05 | No minimum winning hand. | SM ("neither written version sets a minimum") | `scoring.minHandValue: 0` | Any complete hand wins; minimum is an option. | scoring "minimum hand" | Pass |
+| WIN-05 | No minimum winning hand. | SM ("neither written version sets a minimum") | `scoring.minHandValue: 0` | Any complete hand wins. The optional minimum judges the hand itself, not the máno bonus (design default, QA-25). | scoring "minimum hand", "QA-25" | Pass |
 
 ## Scoring and payments (Classic Family table; 1 unit = 4 q)
 
@@ -103,7 +103,7 @@ None of these breaks the shipped rules; each is a gap or choice where the writte
 1. Each shipped default was compared item by item with ME, MP, MV, MT and SM (fetched 2026-11-30).
 2. Each rule ID is covered by unit tests (RULES_SPECIFICATION.md). Rule mechanics are also exercised by:
    - 33,000 full simulated matches: 10,000 bot games and 1,000 AI games per preset;
-   - 2,000 games across 400 random house-rule combinations;
+   - 2,000 games across 400 random house-rule combinations, which found QA-25 (fixed);
    - 9,000 cross-checked bot games, where every win the engine offers is played out and must settle.
 3. The independent brute-force win checker agrees with the solver on 5,000 hands. Eight scoring fixtures are
    computed by hand.
