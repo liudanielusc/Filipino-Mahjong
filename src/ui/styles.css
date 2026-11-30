@@ -14,7 +14,14 @@
   --card: #fffaf0;
   --card-ink: #20302a;
 
-  --rack-w: clamp(26px, calc((100vw - 40px) / 18.6), 54px);
+  /* safe areas (notch / Dynamic Island in landscape, home indicator). E2E builds can override these
+     to simulate an iPhone, since desktop browsers report 0 for env(). */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  /* 17 tiles plus the drawn tile must fit between the safe areas (QA-01) */
+  --rack-w: clamp(26px, calc((100vw - 40px - var(--safe-l) - var(--safe-r)) / 18.6), 54px);
   --meld-w: clamp(17px, calc(var(--rack-w) * 0.62), 36px);
   --pond-w: clamp(14px, min(2.4vw, 4.4vh), 36px);
   --mini-w: clamp(12px, min(1.8vw, 3.4vh), 26px);
@@ -96,7 +103,7 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
     'me me me'
     'rack rack rack';
   gap: 4px 8px;
-  padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  padding: max(6px, var(--safe-t)) max(10px, var(--safe-r)) max(6px, var(--safe-b)) max(10px, var(--safe-l));
   background:
     radial-gradient(ellipse at 50% 45%, var(--felt-light) 0%, var(--felt) 45%, var(--felt-dark) 100%);
   overflow: hidden;
@@ -109,7 +116,7 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
   background-image: radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
   background-size: 3px 3px;
 }
-.table__menu { position: absolute; top: max(6px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 6px; z-index: 5; }
+.table__menu { position: absolute; top: max(6px, var(--safe-t)); right: max(10px, var(--safe-r)); display: flex; gap: 6px; z-index: 5; }
 
 .opponent { display: flex; gap: 6px; align-items: center; min-width: 0; }
 .opponent--top { grid-area: top; justify-content: center; flex-wrap: wrap; padding-right: 220px; }
@@ -258,7 +265,7 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
   position: absolute;
   inset: 0;
   overflow: auto;
-  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  padding: max(10px, var(--safe-t)) max(14px, var(--safe-r)) max(10px, var(--safe-b)) max(14px, var(--safe-l));
   background: radial-gradient(ellipse at 50% 30%, var(--felt-light) 0%, var(--felt) 45%, var(--felt-dark) 100%);
 }
 .home { display: grid; place-items: center; }

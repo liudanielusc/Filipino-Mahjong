@@ -19,6 +19,7 @@ import { Table } from './table/Table';
 import { TutorialScreen } from './tutorial/TutorialScreen';
 import { unlockAudio } from './feedback/sound';
 import { ErrorBoundary } from './ErrorBoundary';
+import { scenarioSession } from './e2e';
 import './styles.css';
 
 type Screen = 'home' | 'setup' | 'game' | 'stats' | 'tutorial';
@@ -57,8 +58,10 @@ export function App({ store }: { store: KeyValueStore }) {
   const [customPresets, setCustomPresets] = useState<CustomPreset[]>(() => loadCustomPresets(store));
   const [saved, setSaved] = useState<GameSession | null>(() => loadSession(store));
   const [stats, setStats] = useState<Stats>(() => loadStats(store));
-  const [active, setActive] = useState<GameSession | null>(null);
-  const [screen, setScreen] = useState<Screen>('home');
+  // E2E builds can open the table in an exact scripted position (?scenario=…)
+  const [scenario] = useState(() => scenarioSession(DEFAULT_LEVELS));
+  const [active, setActive] = useState<GameSession | null>(scenario);
+  const [screen, setScreen] = useState<Screen>(scenario ? 'game' : 'home');
   const [rulesFor, setRulesFor] = useState<RulesConfig | null>(null);
   const last = useMemo(() => loadLastSetup(store), [store]);
 
@@ -76,6 +79,7 @@ export function App({ store }: { store: KeyValueStore }) {
 
   const persist = useCallback(
     (s: GameSession) => {
+      if (s.scripted) return; // E2E scenario positions are never saved or counted
       setStats((prev) => {
         const next = updateStats(prev, s);
         if (next !== prev) saveStats(store, next);

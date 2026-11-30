@@ -19,6 +19,8 @@ export interface GameSession {
   speed: Speed;
   aiRng: RngState;
   startedAt: string;
+  /** E2E scenario sessions: never saved and never counted in statistics. */
+  scripted?: boolean;
 }
 
 export const SESSION_FORMAT = 'pinoy-mahjong-session';

@@ -4,3 +4,8 @@ coverage/
 *.log
 .DS_Store
 .claude/
+dist-e2e/
+playwright-report/
+test-results/
+qa-artifacts/
+coverage/

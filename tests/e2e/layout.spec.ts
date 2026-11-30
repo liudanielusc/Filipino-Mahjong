@@ -1,0 +1,85 @@
+// iPhone layout checks (browser emulation, landscape) with simulated safe areas, plus screenshots
+// of every critical screen into qa-artifacts/<project>/ for visual review.
+import AxeBuilder from '@axe-core/playwright';
+import { type Page, expect, test } from '@playwright/test';
+
+const shot = (page: Page, project: string, name: string) => page.screenshot({ path: `qa-artifacts/${project}/${name}.png` });
+
+async function noHorizontalOverflow(page: Page) {
+  const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+  expect(sw).toBeLessThanOrEqual(iw);
+}
+
+test('critical screens fit the screen and respect the safe areas', async ({ page }, info) => {
+  const safe = String(info.project.metadata.safe ?? '0,0,0,0');
+  const [, r, , l] = safe.split(',').map(Number) as [number, number, number, number];
+  const p = info.project.name;
+
+  await page.goto(`/?safe=${safe}`);
+  await noHorizontalOverflow(page);
+  await shot(page, p, '01-home');
+
+  await page.getByRole('button', { name: 'New game' }).click();
+  await noHorizontalOverflow(page);
+  await shot(page, p, '02-setup');
+
+  // the table with a full 17-tile hand (the máno's first turn is at most 17; scenario gives 17)
+  await page.goto(`/?scenario=selfDraw&safe=${safe}`);
+  await expect(page.locator('.rack')).toBeVisible();
+  await noHorizontalOverflow(page);
+  const vw = page.viewportSize()!;
+  const tiles = await page.locator('.rack .tile').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((b) => ({ x: b.x, w: b.width, h: b.height, bottom: b.bottom })));
+  expect(tiles).toHaveLength(17);
+  for (const t of tiles) {
+    expect(t.x).toBeGreaterThanOrEqual(l); // not under the sensor housing (QA-01)
+    expect(t.x + t.w).toBeLessThanOrEqual(vw.width - r);
+    expect(t.bottom).toBeLessThanOrEqual(vw.height);
+    expect(t.w).toBeGreaterThanOrEqual(28); // distinguishable and tappable
+    expect(t.h).toBeGreaterThanOrEqual(38);
+  }
+  const { sh, ih } = await page.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: window.innerHeight }));
+  expect(sh).toBeLessThanOrEqual(ih); // no vertical scrolling during play
+  for (const b of await page.locator('.actions button, .table__menu button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) {
+    expect(b).toBeGreaterThanOrEqual(32);
+  }
+  // top-right menu must not cover the top opponent's badge
+  const menu = await page.locator('.table__menu').boundingBox();
+  const top = await page.locator('.opponent--top .seat-badge').boundingBox();
+  expect(menu && top && (top.x + top.width <= menu.x || top.y >= menu.y + menu.height)).toBeTruthy();
+  await shot(page, p, '03-table');
+
+  await page.getByRole('button', { name: 'Búnot!' }).click();
+  await expect(page.locator('.result')).toBeVisible();
+  await noHorizontalOverflow(page);
+  await shot(page, p, '04-result');
+
+  await page.goto(`/?scenario=pung&safe=${safe}`);
+  await expect(page.locator('.actions--claim')).toBeVisible();
+  await shot(page, p, '05-claim');
+
+  await page.goto(`/?safe=${safe}`);
+  await page.getByRole('button', { name: 'How to play' }).click();
+  await noHorizontalOverflow(page);
+  await shot(page, p, '06-tutorial');
+});
+
+test('no serious accessibility violations on the main screens', async ({ page }, info) => {
+  test.skip(info.project.name !== 'iphone-14', 'run once');
+  const check = async (name: string) => {
+    const r = await new AxeBuilder({ page }).analyze();
+    const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(bad.map((v) => `${name}: ${v.id} (${v.nodes.length}) ${v.help}`)).toEqual([]);
+  };
+  await page.goto('/');
+  await check('home');
+  await page.getByRole('button', { name: 'New game' }).click();
+  await check('setup');
+  await page.goto('/?scenario=pung');
+  await check('table+claim');
+  await page.goto('/?scenario=selfDraw');
+  await page.getByRole('button', { name: 'Búnot!' }).click();
+  await check('result');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'How to play' }).click();
+  await check('tutorial');
+});
