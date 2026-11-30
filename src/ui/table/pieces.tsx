@@ -22,7 +22,12 @@ export function SeatBadge({ match, seat, thinking, level }: { match: MatchState;
   const dealer = h.dealer === seat;
   const active = (h.step === 'turn' && h.turn === seat) || thinking;
   return (
-    <div className={`seat-badge${active ? ' seat-badge--active' : ''}`} aria-label={`${SEAT_NAMES[seat]}, ${windName(wind)} seat${dealer ? ', máno' : ''}`}>
+    <div
+      className={`seat-badge${active ? ' seat-badge--active' : ''}`}
+      aria-label={`${SEAT_NAMES[seat]}, ${windName(wind)} seat${dealer ? ', máno' : ''}${active ? ', to play' : ''}`}
+      aria-current={active ? 'step' : undefined}
+    >
+      {active && <span className="seat-badge__turn" aria-hidden="true">▶</span>}
       <span className={`seat-badge__wind${dealer ? ' seat-badge__wind--dealer' : ''}`} title={`${windName(wind)} seat`}>
         {windGlyph(wind)}
       </span>

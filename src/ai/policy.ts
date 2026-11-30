@@ -68,7 +68,7 @@ function decideTurn(ctx: AiCtx, legal: readonly Action[], profile: Profile, rng:
 
   for (const a of legal) {
     if (a.type !== 'secret') continue;
-    const after = shapeAfterSecret(ctx, current, a.kind);
+    const after = shapeAfterSecret(current, a.kind);
     // compare with the best discard now vs. after the kang (it draws a gift, so equal is fine)
     if (!profile.strictClaims || shanten(ctx, after) <= bestDiscardShanten(ctx, current)) return { action: a, why: 'secret' };
   }
@@ -77,7 +77,7 @@ function decideTurn(ctx: AiCtx, legal: readonly Action[], profile: Profile, rng:
   return { action: chooseDiscard(ctx, current, discards, profile, rng), why: 'discard' };
 }
 
-function shapeAfterSecret(ctx: AiCtx, h: HandShape, kind: Kind): HandShape {
+function shapeAfterSecret(h: HandShape, kind: Kind): HandShape {
   const counts = [...h.counts];
   counts[kind] = Math.max(0, counts[kind]! - 4);
   return { counts, jokers: h.jokers, melds: [...h.melds, { type: 'secret' }] };

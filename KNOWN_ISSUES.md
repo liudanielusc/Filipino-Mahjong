@@ -6,14 +6,14 @@ Severity follows QA_MASTER_PLAN.md.
 | ID | Sev | Area | Issue | Status |
 |---|---|---|---|---|
 | QA-01 | P1 | iPhone layout | In landscape on notched / Dynamic Island iPhones, the rack width is computed from `100vw` and ignores `safe-area-inset-left/right`, so a 17-tile hand can run under the sensor housing. | open |
-| QA-02 | P1 | Data integrity | A save file that parses as JSON but has a malformed match (missing arrays, wrong tile ids) is trusted and can crash the table on load. | open |
-| QA-03 | P1 | Stability | No React error boundary: any render error leaves a blank screen with no way back. | open |
-| QA-04 | P1 | UX | A stale or double tap (e.g. tapping a tile again after it was discarded) shows the raw engine error "Illegal action discard:0:12 …" in a toast that never closes. | open |
-| QA-05 | P2 | UX | Starting a new game silently replaces the saved game; no confirmation. | open |
-| QA-06 | P2 | UX | Sound can only be toggled from the setup screen, not during a game. | open |
-| QA-07 | P2 | Accessibility | Whose turn it is relies mainly on a gold glow (colour); needs a non-colour cue. | open |
+| QA-02 | P1 | Data integrity | A save file that parses as JSON but has a malformed match (missing arrays, wrong tile ids) is trusted and can crash the table on load. | fixed: `persistence/integrity.ts` checks structure, tile conservation and playability on load; `tests/unit/robustness.test.ts` (9 corruption cases) |
+| QA-03 | P1 | Stability | No React error boundary: any render error leaves a blank screen with no way back. | fixed: `ui/ErrorBoundary.tsx` (back to menu / discard saved game) |
+| QA-04 | P1 | UX | A stale or double tap (e.g. tapping a tile again after it was discarded) shows the raw engine error "Illegal action discard:0:12 …" in a toast that never closes. | fixed: stale taps are ignored silently; other errors show a plain message that fades after 4 s; robustness tests |
+| QA-05 | P2 | UX | Starting a new game silently replaces the saved game; no confirmation. | fixed: confirmation before a new game replaces a game in progress |
+| QA-06 | P2 | UX | Sound can only be toggled from the setup screen, not during a game. | fixed: Sound on/off button on the table |
+| QA-07 | P2 | Accessibility | Whose turn it is relies mainly on a gold glow (colour); needs a non-colour cue. | fixed: ▶ marker and "to play" in the seat label, as well as the glow |
 | QA-08 | P2 | Security (dev only) | `npm audit`: 6 vulnerabilities in dev/test tooling (vite 5, vitest 2, esbuild, tinypool). None ship in the app bundle (`npm audit --omit=dev` = 0). | open |
-| QA-09 | P2 | Debug exposure | `?seed=` URL parameter fixes the deal in production builds; should be dev-only. | open |
+| QA-09 | P2 | Debug exposure | `?seed=` URL parameter fixes the deal in production builds; should be dev-only. | fixed: `?seed=` only in dev and `VITE_E2E=1` builds |
 | QA-10 | P2 | Code quality | No lint step; one unused parameter (`ai/policy.ts`). | open |
 | QA-11 | P2 | AI | Hard is only marginally stronger than Medium (+0.06 to +0.3 q/hand over 1,200–2,000 hands). | open |
 | QA-12 | P2 | Accessibility | Text sizes are fixed px; iOS Dynamic Type is not followed. | open |

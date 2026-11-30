@@ -14,7 +14,7 @@ import { play } from '../feedback/sound';
 
 const LEVEL_LABEL: Record<Difficulty, string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 
-export function Table({ game, levels, sound, onMenu }: { game: GameApi; levels: readonly Difficulty[]; sound: boolean; onMenu: (what: 'rules' | 'jokers' | 'new' | 'home') => void }) {
+export function Table({ game, levels, sound, onToggleSound, onMenu }: { game: GameApi; levels: readonly Difficulty[]; sound: boolean; onToggleSound: () => void; onMenu: (what: 'rules' | 'jokers' | 'new' | 'home') => void }) {
   const { match, legal, thinking, act, error } = game;
   const announcement = useFeedback(match, sound);
   const [selected, setSelected] = useState<TileId | null>(null);
@@ -45,6 +45,9 @@ export function Table({ game, levels, sound, onMenu }: { game: GameApi; levels: 
     <div className="table">
       <header className="table__menu">
         <button className="btn btn--ghost btn--small" onClick={() => onMenu('home')} title="Your game is saved">Menu</button>
+        <button className="btn btn--ghost btn--small" onClick={onToggleSound} aria-pressed={sound} aria-label={sound ? 'Sound on' : 'Sound off'}>
+          {sound ? 'Sound on' : 'Sound off'}
+        </button>
         <button className="btn btn--ghost btn--small" onClick={() => onMenu('rules')}>Rules</button>
         {match.rules.joker.enabled && <button className="btn btn--ghost btn--small" onClick={() => onMenu('jokers')}>Jokers</button>}
         <button className="btn btn--ghost btn--small" onClick={() => onMenu('new')}>New game</button>

@@ -167,6 +167,8 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 /* ---------------------------------------------------------------- seat badge, melds, flowers */
 .seat-badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 999px; background: rgba(5, 30, 22, 0.5); border: 1px solid transparent; transition: border-color 200ms, box-shadow 200ms; }
 .seat-badge--active { border-color: var(--gold); box-shadow: 0 0 12px rgba(216, 180, 95, 0.55); }
+/* non-colour turn cue (QA-07): an arrow marker as well as the glow */
+.seat-badge__turn { color: var(--gold); font-size: 12px; margin-left: 2px; }
 .seat-badge__wind { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--ivory); color: var(--ink); font-family: 'Noto Serif TC', 'Songti TC', serif; font-weight: 700; font-size: 17px; }
 .seat-badge__wind--dealer { background: var(--gold); color: #3b2a05; }
 .seat-badge__text { display: grid; line-height: 1.15; }

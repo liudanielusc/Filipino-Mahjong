@@ -43,7 +43,7 @@ export function checkWinReadings(m: MatchState): void {
         r.shape === 'standard' ? r.sets.length + r.exposed.length === 5 && r.pairs.length === 1 : r.pairs.length === 7 && r.sets.length + r.exposed.length === 1;
       if (!shapeOk) throw new Error(`bad ${r.shape} shape`);
       if (jokers !== input.jokers) throw new Error(`reading uses ${jokers} jokers, hand has ${input.jokers}`);
-      for (const [k, n] of [...want, ...got]) {
+      for (const [k] of [...want, ...got]) {
         if ((want.get(k) ?? 0) !== (got.get(k) ?? 0)) throw new Error(`reading and hand disagree on kind ${k}`);
       }
     }

@@ -2,7 +2,7 @@
 // and persists the session after every change. Every move goes through the engine's checks.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { type Action, legalActions } from '../../engine/hand';
+import { type Action, IllegalActionError, legalActions } from '../../engine/hand';
 import type { Seat } from '../../engine/seating';
 import type { GameSession, Speed } from '../../persistence/session';
 import { HUMAN, applyAi, applyHuman, nextAiSeat, nextHand as nextHandSession } from './driver';
@@ -49,8 +49,8 @@ export function useGame(initial: GameSession, onChange: (s: GameSession) => void
         if (s !== session) return s;
         try {
           return applyAi(s, aiSeat);
-        } catch (e) {
-          setError(e instanceof Error ? e.message : String(e));
+        } catch {
+          setError('An opponent could not move. Return to the menu and continue to retry.');
           return s;
         }
       });
@@ -69,11 +69,20 @@ export function useGame(initial: GameSession, onChange: (s: GameSession) => void
       try {
         return applyHuman(s, a);
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        // A stale tap (double tap, a tap that landed after the AI moved) is simply ignored: the
+        // engine refused it, nothing changed. Anything else is unexpected and is reported plainly.
+        if (!(e instanceof IllegalActionError)) setError('Something went wrong with that move. The game is unchanged.');
         return s;
       }
     });
   }, []);
+
+  // errors fade out on their own
+  useEffect(() => {
+    if (!error) return;
+    const id = window.setTimeout(() => setError(null), 4000);
+    return () => window.clearTimeout(id);
+  }, [error]);
 
   const nextHand = useCallback(() => setSession((s) => nextHandSession(s)), []);
 
