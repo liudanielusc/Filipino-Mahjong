@@ -5,7 +5,7 @@ Severity follows QA_MASTER_PLAN.md.
 
 | ID | Sev | Area | Issue | Status |
 |---|---|---|---|---|
-| QA-01 | P1 | iPhone layout | In landscape on notched / Dynamic Island iPhones, the rack width is computed from `100vw` and ignores `safe-area-inset-left/right`, so a 17-tile hand can run under the sensor housing. | open |
+| QA-01 | P1 | iPhone layout | In landscape on notched / Dynamic Island iPhones, the rack width is computed from `100vw` and ignores `safe-area-inset-left/right`, so a 17-tile hand can run under the sensor housing. | fixed: layout uses --safe-* (env() on device); rack width subtracts left/right insets; `tests/e2e/layout.spec.ts` asserts tiles stay inside simulated insets on 5 viewports |
 | QA-02 | P1 | Data integrity | A save file that parses as JSON but has a malformed match (missing arrays, wrong tile ids) is trusted and can crash the table on load. | fixed: `persistence/integrity.ts` checks structure, tile conservation and playability on load; `tests/unit/robustness.test.ts` (9 corruption cases) |
 | QA-03 | P1 | Stability | No React error boundary: any render error leaves a blank screen with no way back. | fixed: `ui/ErrorBoundary.tsx` (back to menu / discard saved game) |
 | QA-04 | P1 | UX | A stale or double tap (e.g. tapping a tile again after it was discarded) shows the raw engine error "Illegal action discard:0:12 …" in a toast that never closes. | fixed: stale taps are ignored silently; other errors show a plain message that fades after 4 s; robustness tests |
@@ -20,3 +20,6 @@ Severity follows QA_MASTER_PLAN.md.
 | QA-13 | P2 | CI | CI runs on every push with no path filters and no E2E job; no simulator-build job. | open |
 | QA-14 | P3 | Feature | No per-game history list (statistics exist). | open |
 | QA-15 | P3 | Onboarding | First launch does not suggest the tutorial. | open |
+| QA-16 | P1 | Touch | Found by E2E: on short landscape screens a selected (lifted) tile is overlapped by the action row, so the second tap ("tap again to discard") hit the action bar instead. | fixed: rack stacks above the action row; layout test checks the hit target and discards by double tap |
+| QA-17 | P2 | Accessibility | Found by axe: discard ponds had aria-label without a role; tile buttons' SVG glyph text did not match their spoken names. | fixed: ponds are labelled groups; tile faces are CSS background images (also removes the only dangerouslySetInnerHTML); explicit labels on setup selects; axe scan now clean (serious/critical) on 5 screens |
+| QA-18 | P2 | Layout | Found in screenshots: on iPhone SE the right opponent's badge was clipped at the screen edge. | fixed: badges never overflow; difficulty label hidden for side opponents under 760 px; layout test checks badge bounds |

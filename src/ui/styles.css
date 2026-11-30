@@ -57,8 +57,7 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 .tile--meld { width: var(--meld-w); box-shadow: 0 2px 0 var(--ivory-edge), 0 2px 3px rgba(0, 0, 0, 0.3); }
 .tile--pond { width: var(--pond-w); box-shadow: 0 1.5px 0 var(--ivory-edge); }
 .tile--mini { width: var(--mini-w); box-shadow: 0 1px 0 var(--ivory-edge); }
-.tile__face { position: absolute; inset: 6% 7% 7%; }
-.tile__face svg { display: block; width: 100%; height: 100%; }
+.tile__face { position: absolute; inset: 6% 7% 7%; background: center / contain no-repeat; }
 .tile--back {
   background:
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0 3px, transparent 3px 7px),
@@ -167,6 +166,9 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 .me { grid-area: me; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 40px; }
 .me .actions { margin-left: auto; }
 
+/* the rack sits above the action row so a lifted (selected) tile can still be tapped again */
+.rack { position: relative; z-index: 2; pointer-events: none; }
+.rack .tile { pointer-events: auto; }
 .rack { grid-area: rack; display: flex; justify-content: center; align-items: flex-end; gap: 12px; padding-top: 10px; }
 .rack__tiles { display: flex; gap: 2px; }
 .rack__drawn { padding-left: 4px; }
@@ -178,7 +180,13 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 .seat-badge__turn { color: var(--gold); font-size: 12px; margin-left: 2px; }
 .seat-badge__wind { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--ivory); color: var(--ink); font-family: 'Noto Serif TC', 'Songti TC', serif; font-weight: 700; font-size: 17px; }
 .seat-badge__wind--dealer { background: var(--gold); color: #3b2a05; }
-.seat-badge__text { display: grid; line-height: 1.15; }
+.seat-badge__text { display: grid; line-height: 1.15; min-width: 0; }
+/* side opponents live in narrow columns: never overflow them (QA-18) */
+.opponent--left .seat-badge, .opponent--right .seat-badge { max-width: 100%; min-width: 0; }
+.opponent--left .seat-badge__name, .opponent--right .seat-badge__name { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  .opponent--left .seat-badge__level, .opponent--right .seat-badge__level { display: none; }
+}
 .seat-badge__name { font-weight: 600; font-size: 13px; white-space: nowrap; }
 .seat-badge__level { margin-left: 6px; font-size: 10px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
 .seat-badge__meta { display: flex; gap: 6px; align-items: center; font-size: 12px; }

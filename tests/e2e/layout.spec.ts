@@ -42,6 +42,23 @@ test('critical screens fit the screen and respect the safe areas', async ({ page
   for (const b of await page.locator('.actions button, .table__menu button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) {
     expect(b).toBeGreaterThanOrEqual(32);
   }
+  // opponent badges must not be clipped by the screen edge (QA-18)
+  for (const box of await page.locator('.opponent .seat-badge').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))) {
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(vw.width + 0.5);
+  }
+  // a selected (lifted) tile must still receive the second tap, not the action row above it
+  const lifted = page.locator('.rack button.tile:not(.tile--dim)').last();
+  await lifted.click();
+  const hit = await lifted.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const top = document.elementFromPoint(r.x + r.width / 2, r.y + 4);
+    return el === top || el.contains(top);
+  });
+  expect(hit).toBe(true);
+  await lifted.click(); // second tap discards
+  await expect(page.locator('.pond--seat0 .tile')).toHaveCount(1);
+  await page.goto(`/?scenario=selfDraw&safe=${safe}`);
   // top-right menu must not cover the top opponent's badge
   const menu = await page.locator('.table__menu').boundingBox();
   const top = await page.locator('.opponent--top .seat-badge').boundingBox();
@@ -68,7 +85,7 @@ test('no serious accessibility violations on the main screens', async ({ page },
   const check = async (name: string) => {
     const r = await new AxeBuilder({ page }).analyze();
     const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-    expect(bad.map((v) => `${name}: ${v.id} (${v.nodes.length}) ${v.help}`)).toEqual([]);
+    expect(bad.map((v) => `${name}: ${v.id} (${v.nodes.length}) ${v.help} :: ${v.nodes.slice(0, 3).map((n) => n.html.slice(0, 120)).join(' | ')}`)).toEqual([]);
   };
   await page.goto('/');
   await check('home');

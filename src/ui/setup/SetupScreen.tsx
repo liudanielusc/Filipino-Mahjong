@@ -147,7 +147,7 @@ export function SetupScreen(p: Props) {
             {([1, 2, 3] as const).map((seat) => (
               <label key={seat} className="row">
                 <span>{SEAT_NAMES[seat]}</span>
-                <select value={levels[seat]} onChange={(e) => setLevels((ls) => { const n = [...ls] as Levels; n[seat] = e.target.value as Difficulty; return n; })}>
+                <select aria-label={`${SEAT_NAMES[seat]} difficulty`} value={levels[seat]} onChange={(e) => setLevels((ls) => { const n = [...ls] as Levels; n[seat] = e.target.value as Difficulty; return n; })}>
                   {LEVELS.map((l) => <option key={l} value={l}>{LEVEL_LABEL[l]}</option>)}
                 </select>
               </label>
@@ -158,7 +158,7 @@ export function SetupScreen(p: Props) {
             <h2>App</h2>
             <label className="row">
               <span>Game speed</span>
-              <select value={p.settings.speed} onChange={(e) => p.onSettings({ ...p.settings, speed: e.target.value as Settings['speed'] })}>
+              <select aria-label="Game speed" value={p.settings.speed} onChange={(e) => p.onSettings({ ...p.settings, speed: e.target.value as Settings['speed'] })}>
                 <option value="slow">Slow</option>
                 <option value="normal">Normal</option>
                 <option value="fast">Fast</option>
@@ -166,7 +166,7 @@ export function SetupScreen(p: Props) {
             </label>
             <label className="row">
               <span>Animation</span>
-              <select value={p.settings.animation} onChange={(e) => p.onSettings({ ...p.settings, animation: e.target.value as Settings['animation'] })}>
+              <select aria-label="Animation" value={p.settings.animation} onChange={(e) => p.onSettings({ ...p.settings, animation: e.target.value as Settings['animation'] })}>
                 <option value="full">Full</option>
                 <option value="reduced">Reduced</option>
               </select>

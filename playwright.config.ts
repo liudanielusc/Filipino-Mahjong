@@ -18,6 +18,7 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     ...(process.env.CI ? {} : { channel: 'msedge' }),
     trace: 'retain-on-failure',
+    actionTimeout: 15_000, // a click that cannot land (e.g. covered element) fails fast instead of hanging
     screenshot: 'only-on-failure',
   },
   webServer: {

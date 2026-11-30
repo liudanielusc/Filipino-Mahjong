@@ -90,8 +90,10 @@ test.describe('full games', () => {
     acceptDialogs(page);
     await page.goto('/?seed=e2e-full');
     await page.getByRole('button', { name: 'New game' }).click();
+    test.setTimeout(360_000);
     await setSelect(page, 'Length', 'hands');
     await setSelect(page, 'Hands', '4');
+    await setSelect(page, 'Game speed', 'fast');
     await page.getByRole('button', { name: 'Start game' }).click();
     for (let hand = 1; hand <= 4; hand++) {
       await playUntil(page, resultVisible(page));

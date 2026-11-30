@@ -14,8 +14,19 @@ export async function rackLabels(page: Page): Promise<string[]> {
  * otherwise discard the right-most legal tile (tap, tap again). Stops when `done()` is true.
  */
 export async function playUntil(page: Page, done: () => Promise<boolean>, maxSteps = 600): Promise<void> {
+  const t0 = Date.now();
   for (let i = 0; i < maxSteps; i++) {
+    if (process.env.E2E_DEBUG && i % 20 === 0) {
+      const st = await page.locator('.actions').first().textContent().catch(() => '?');
+      console.log(`[playUntil] step ${i} t=${Date.now() - t0}ms actions="${st}"`);
+    }
     if (await done()) return;
+    // a tile left selected shows a Discard button instead of the hint: finish that discard
+    const discardBtn = page.locator('.actions button', { hasText: /^Discard/ });
+    if (await discardBtn.count()) {
+      await discardBtn.first().click();
+      continue;
+    }
     const win = page.locator('.actions .btn--win');
     if (await win.count()) {
       await win.first().click();
