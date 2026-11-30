@@ -89,7 +89,7 @@ export const BIG_AMBITIONS: ScoringTable = {
 /** Whole-dollar table ($1 = 4 q). FilipinoMJ "How to Play". */
 export const DOLLAR_TABLE: ScoringTable = {
   id: 'dollarTable',
-  name: 'Dollar Table',
+  name: 'Whole Units',
   source: 'filipinomj.com',
   ambitions: ambitions({
     base: on(8),

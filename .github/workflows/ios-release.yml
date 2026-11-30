@@ -78,7 +78,7 @@ jobs:
 
       # No secrets in any step below until "API key file".
       - name: Install, test, build web app, sync iOS
-        run: npm ci && npx vitest run && npx vite build && npx cap sync ios
+        run: npm ci && npm run lint && npx tsc --noEmit && npx vitest run && npx vite build && npx cap sync ios
 
       - name: Configuration gate
         run: node scripts/check-mobile-config.mjs | tee -a "$GITHUB_STEP_SUMMARY"

@@ -47,7 +47,7 @@ export function validateRules(rules: RulesConfig): RulesValidation {
     ['dealer streak bonus', rules.dealer.streakBonus],
     ['per-flower bonus', rules.scoring.perFlower],
     ['minimum hand value', rules.scoring.minHandValue],
-    ['jai alai pot', rules.jaiAlai.potValue],
+    ['jai alai bonus', rules.jaiAlai.potValue],
     ...(Object.entries(rules.scoring.table.ambitions) as [AmbitionId, { value: number }][]).map(
       ([id, e]) => [`ambition ${id}`, e.value] as [string, number],
     ),

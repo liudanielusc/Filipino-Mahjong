@@ -134,7 +134,7 @@ export function describeRules(rules: RulesConfig): RuleSection[] {
       d.rotation === 'counterclockwise' ? 'Otherwise the deal passes to the right.' : 'Otherwise the winner deals next.',
       d.retainOnDraw ? 'After a draw the máno keeps the deal.' : 'After a draw the deal passes on.',
       `Game length: ${len}.`,
-      ...(rules.jaiAlai.sidePot && rules.match.length !== 'jaiAlai' ? [`Jai alai side pot: first to ${rules.jaiAlai.target} markers collects ${u(rules.jaiAlai.potValue)} from each player.`] : []),
+      ...(rules.jaiAlai.sidePot && rules.match.length !== 'jaiAlai' ? [`Jai alai bonus: the first player to ${rules.jaiAlai.target} markers scores ${u(rules.jaiAlai.potValue)} from each player.`] : []),
     ],
   });
   return sections;

@@ -83,7 +83,7 @@ describe('rules text variants', () => {
       scoring: { perFlower: 1, cap: 20 },
     }));
     for (const re of [/Siete pares is not played/, /Everyone who can win/, /cannot be robbed/, /only by the discarder/, /a discard may also be added/,
-      /always moves on/, /winner deals next/, /deal passes on/, /8 hands/, /side pot/, /Each flower held/, /capped at 5 units/, /máno wins or pays 1 unit extra plus ¼ units per streak/]) {
+      /always moves on/, /winner deals next/, /deal passes on/, /8 hands/, /Jai alai bonus/, /Each flower held/, /capped at 5 units/, /máno wins or pays 1 unit extra plus ¼ units per streak/]) {
       expect(t).toMatch(re);
     }
     expect(text(customizeRules(PINOY_STANDARD, { match: { length: 'eastSouth' } }))).toMatch(/East and South/);
