@@ -24,6 +24,31 @@ test.describe('first launch and navigation', () => {
   });
 });
 
+test.describe('damaged storage', () => {
+  test('J21 corrupted saves and settings are discarded safely on launch', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return; // only before the first load
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('pinoy-mahjong.session.v1', '{"version":1,"match":{"phase":"playing","hand":{"players":[]}}}');
+      localStorage.setItem('pinoy-mahjong.settings.v1', 'not json');
+      localStorage.setItem('pinoy-mahjong.stats.v1', '{"version":1,"games":null}');
+      localStorage.setItem('pinoy-mahjong.presets.v1', '[{"broken":true}]');
+    });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Pinoy Mahjong' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Continue/ })).toHaveCount(0); // the damaged game is not offered
+    expect(await page.evaluate(() => localStorage.getItem('pinoy-mahjong.session.v1'))).toBeNull(); // and was removed
+    await page.getByRole('button', { name: 'Statistics' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await page.getByRole('button', { name: 'New game' }).click();
+    await page.getByRole('button', { name: 'Start game' }).click();
+    await expect(page.locator('.rack .tile').first()).toBeVisible(); // a fresh game starts normally
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('scripted positions (every project)', () => {
   test('J5 the user wins by self-draw', async ({ page }) => {
     await page.goto('/?scenario=selfDraw');
