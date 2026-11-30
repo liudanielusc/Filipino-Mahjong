@@ -102,7 +102,7 @@ Test files are under `tests/` and are abbreviated below:
 | WIN-03 | Honors never form chows. | — | solver "never chows across suits or with honors" |
 | WIN-04 | A win on a gift tile, or on the last tile, is flagged. | — | hand "gift-tile win is flagged"; gaps WIN-04 |
 | WIN-05 | Minimum hand (optional): a win below it is never offered. | none | scoring "minimum hand"; fuzz bigAmbitionsMin |
-| WIN-06 | Every reading of a win is checked against the winner's actual tiles. | — | fuzz `checkWinReadings` (every simulated win) |
+| WIN-06 | Every reading of a win is checked against the winner's actual tiles. | — | fuzz `checkWinReadings` (every simulated win); `regressions.test.ts` QA-22 (drawn tile laid in a beauty set, then self-draw win) |
 
 ## Scoring and payments (quarter-units)
 
@@ -121,6 +121,6 @@ Test files are under `tests/` and are abbreviated below:
 ## Coverage of the traceability
 
 Every rule ID above has at least one direct test. The simulations
-(`tests/sim/fuzz.test.ts`, `tests/sim/ai.test.ts`, `scripts/simulate.ts`) also check tile conservation, legal hand
+(`tests/sim/fuzz.test.ts`, `tests/sim/ai.test.ts`, `tests/sim/large.test.ts` via `scripts/large-sim.sh`) also check tile conservation, legal hand
 sizes, no flowers or illegal jokers in play, winning readings matching tiles, wins paid by all three others,
 minimum and cap respected, zero-sum balances and progress (no deadlock) after every single action.

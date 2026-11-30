@@ -29,6 +29,8 @@ describe.skipIf(!MODE)('large simulation', () => {
       winsBySeat: [0, 0, 0, 0], winsByLevel: { easy: 0, medium: 0, hard: 0 } as Record<Difficulty, number>,
       seatsByLevel: { easy: 0, medium: 0, hard: 0 } as Record<Difficulty, number>,
       methods: {} as Record<string, number>, maxHandValue: 0, latencyMs: { p50: 0, p95: 0, p99: 0, max: 0 }, wallClockS: 0,
+      // decisions over 100 ms, to replay and tell a slow position from GC or CPU contention
+      slowDecisions: [] as { game: number; step: number; level: Difficulty; ms: number }[],
     };
     const latencies: number[] = [];
     const t0 = performance.now();
@@ -70,7 +72,9 @@ describe.skipIf(!MODE)('large simulation', () => {
           if (MODE === 'ai') {
             const t = performance.now();
             action = aiAction(m.hand, m.rules, seat, levels[seat]!, rng);
-            latencies.push(performance.now() - t);
+            const ms = performance.now() - t;
+            latencies.push(ms);
+            if (ms > 100 && r.slowDecisions.length < 50) r.slowDecisions.push({ game: g, step: steps, level: levels[seat]!, ms: Math.round(ms) });
           } else {
             action = heuristicChoice(m.hand, m.rules, seat, rng);
           }

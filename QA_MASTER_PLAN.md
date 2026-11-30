@@ -22,7 +22,7 @@ monetization, ads or analytics (none authorized).
 | 0 Audit & baseline | typecheck, full Vitest suite, build, `cap sync`, iOS config gate, `npm audit`, dead-code check | QA_PROGRESS.md |
 | 1 Rules & engine | `RULES_SPECIFICATION.md` with rule IDs; traceability matrix to tests; independent table-driven scoring oracle tests | RULES_SPECIFICATION.md, `tests/unit/oracle.test.ts` |
 | 2 Core functionality | Playwright journeys in the real built app + adversarial unit tests (stale/double actions, corrupt saves) | `tests/e2e/`, `tests/unit/robustness.test.ts` |
-| 3 AI | legality and information-hiding tests; seeded simulations of full games per variant with completion/deadlock/conservation/latency stats | `tests/sim/`, `scripts/simulate.ts` output |
+| 3 AI | legality and information-hiding tests; seeded simulations of full games per variant with completion/deadlock/conservation/latency stats | `tests/sim/`, `scripts/large-sim.sh` output (`qa-artifacts/sim-*.json`) |
 | 4 iPhone layout | Playwright screenshots at SE / 14 / 15 Pro / Pro Max landscape sizes with simulated safe-area insets; overflow and touch-target assertions | `qa-artifacts/` screenshots, `tests/e2e/layout.spec.ts` |
 | 5 UI/UX & a11y | heuristic review per persona; fixes; accessibility assertions (names, roles, focus, reduced motion) | KNOWN_ISSUES.md |
 | 6 Automated testing | Vitest (unit/integration/property/sim), Playwright (E2E/visual/a11y), coverage via v8 | QA_PROGRESS.md |
