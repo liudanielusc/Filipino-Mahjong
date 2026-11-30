@@ -131,6 +131,7 @@ export function App({ store }: { store: KeyValueStore }) {
           onTutorial={() => setScreen('tutorial')}
           onStats={() => setScreen('stats')}
           onRules={() => setRulesFor(PINOY_STANDARD)}
+          firstVisit={!saved && stats.hands.played === 0}
         />
       )}
       {screen === 'setup' && (

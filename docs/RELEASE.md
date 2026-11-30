@@ -15,7 +15,8 @@ upload, so change it now if you want a different one: `capacitor.config.ts`, `sc
 - **Configuration gate:** `node scripts/check-mobile-config.mjs` passes.
 - **Not yet built or run on a device.** The project has never been compiled by Xcode, because there is no Mac
   here. The first CI archive is the first real compile.
-- **Repository:** the project is not a git repository yet, and there is no GitHub repo, environment or secrets.
+- **Repository:** local git with `main` and the QA branch `qa/launch-readiness`; `origin` points to
+  `liudanielusc/pinoy-mahjong`, which does not exist on GitHub yet. No environment or secrets. See HANDOFF.md.
 
 ## One-time setup (owner)
 
@@ -47,9 +48,9 @@ the upload starts at once.
   - sound after the first tap, and haptics;
   - resume after the app is killed;
   - VoiceOver announcements.
-- **Age rating:** the app shows points ("units") won and lost and has no real money, purchases or prizes. Answer
-  Apple's simulated-gambling question accordingly; points-based mahjong is usually rated at the "infrequent/mild"
-  level. Decide this when filling in the questionnaire.
+- **Age rating:** see the analysis in `docs/STORE_LISTING.md`. The app shows game points only, with no wagering,
+  currency, purchases or prizes, and the UI avoids pot/dollar wording (QA-19). Recommended: "None" for simulated
+  gambling (4+); "Infrequent/Mild" (13+) is the conservative alternative. The owner decides.
 - **Privacy:** App Privacy answers are no data collected and no tracking. Publish a privacy policy URL saying so.
 - **Listing:** screenshots (6.9" iPhone, landscape), description, keywords, support URL.
 - **Content check:** tile art is drawn in code and the icon from shapes. The tile glyphs use the system's Chinese

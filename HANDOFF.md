@@ -1,47 +1,111 @@
 # Handoff — resume here
 
-**Project:** `C:\Users\liuda\Projects\pinoy-mahjong` (Pinoy Mahjong, React + TS + Vite + Capacitor 8 iOS).
-**Branch:** `qa/launch-readiness` (local only). `main` = 893555d (initial commit). Remote `origin` is configured
-(`liudanielusc/pinoy-mahjong`) but the GitHub repo does not exist yet. **Never push, tag or run remote workflows
-without the owner's explicit say-so** (each push needs fresh approval; pushing an `ios-v*` tag uploads to TestFlight).
+**Project:** `C:\Users\liuda\Projects\pinoy-mahjong` (Pinoy Mahjong, React 18 + TypeScript + Vite 8 + Capacitor 8 iOS).
+**Branch:** `qa/launch-readiness` (local only), based on `main` @ 893555d. `origin` is configured
+(`https://github.com/liudanielusc/pinoy-mahjong.git`) but **the GitHub repository does not exist yet**.
+
+**Never push, create the repo, open or merge a PR, run a remote workflow or push a tag without the owner's explicit
+say-so.** Each push needs its own approval. Pushing an `ios-v*` tag (or running "iOS release") uploads to TestFlight
+at once.
+
+## Status
+
+The QA mandate (QA_MASTER_PLAN.md) has been executed locally. The verdict and scorecard are in RELEASE_READINESS.md,
+per-phase results in QA_PROGRESS.md, and every defect in KNOWN_ISSUES.md. What remains needs things this machine
+does not have: a GitHub repository, a Mac/Xcode (or the macOS CI job), signing secrets, a real iPhone, and the
+owner's decisions.
+
+## Commits on `qa/launch-readiness` (oldest first)
+
+| Commit | What |
+|---|---|
+| bc19016 | Phase 0 baseline, QA docs |
+| 31564d5 | Rules specification, traceability, independent oracles |
+| 2c2ffe4 | Save integrity, crash recovery (error boundary), UX fixes |
+| d9d34a3 | Dev tooling upgrade (vite 8, vitest 5), ESLint 10, setState-in-effect removed |
+| 99fb718 | Coverage tooling and tests for uncovered branches |
+| 4585cd7 | Safe-area layout fix, E2E hooks, Playwright suite (WIP) |
+| c9d7494 | E2E green on 5 viewports; tap, a11y and clipping fixes |
+| 2a7d1fa | CI/release workflows, large-simulation harness, gambling-neutral wording |
+| 3cedc22 | CAPACITOR_DEBUG release-blocker fix, store listing and privacy policy drafts |
+| (latest) | CSP, first-launch tutorial hint, performance spec, simulation results, readiness docs |
+
+`git log --oneline main..qa/launch-readiness` shows the exact list.
+
+## Local commands
+
+```bash
+npm ci                                   # clean install (lockfile is committed)
+npm run verify                           # lint + typecheck + all Vitest tests + production build
+npx playwright test                      # E2E: 5 viewports, journeys, layout, axe, perf (local Edge; ~10 min)
+npx playwright test --project=iphone-14  # one viewport
+bash scripts/large-sim.sh                # 1,000 AI games + 10,000 bot games per variant (~15–25 min)
+npx cap sync ios && node scripts/check-mobile-config.mjs   # iOS project sync + release-configuration gate
+npm audit                                # dependency audit (0 at last run)
+```
+
+Screenshots, simulation JSON and performance JSON land in `qa-artifacts/` (git-ignored).
+
+## When GitHub is available again (run only with the owner's approval, in this order)
+
+1. Create the repository (private recommended until launch):
+   ```bash
+   gh repo create liudanielusc/pinoy-mahjong --private --source . --remote origin
+   ```
+   (or create it on github.com with no README, then keep the existing `origin`).
+2. Push `main` and the QA branch, and open a PR:
+   ```bash
+   git push -u origin main
+   git push -u origin qa/launch-readiness
+   gh pr create --base main --head qa/launch-readiness --title "QA: launch readiness" --body-file RELEASE_READINESS.md
+   ```
+   This runs `ci.yml` once (Linux: verify job, then the Playwright e2e job). Check that both jobs pass.
+3. Merge the PR when CI is green (`gh pr merge --squash` or a merge commit; the owner chooses).
+4. First native compile, unsigned, on the macOS runner (manual job, roughly 10 macOS minutes):
+   ```bash
+   gh workflow run ios-simulator.yml --ref main -f launch=true
+   gh run watch
+   ```
+   Download the screenshot artifact and check the table in landscape with the notch/Dynamic Island.
+5. One-time App Store setup (owner, in App Store Connect and repo settings): create the app record with bundle ID
+   `io.github.liudanielusc.pinoymahjong`; create the `app-store` environment (branches `main`, tags `ios-v*`) with
+   secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`. See docs/RELEASE.md.
+6. TestFlight build (this **is** the upload approval):
+   ```bash
+   git tag ios-v0.1.0-1 main
+   git push origin ios-v0.1.0-1
+   ```
+7. Test on a real iPhone (docs/RELEASE.md "Before App Store review"), fill in the listing from docs/STORE_LISTING.md,
+   publish docs/PRIVACY.md and add its URL, answer the age-rating questionnaire, then submit for review — only on
+   the owner's instruction.
+
+## Rollback
+
+- **Before anything is pushed:** everything is local. `git checkout main` returns to the pre-QA app; the QA branch
+  stays intact. To drop one QA commit: `git revert <sha>` on the branch.
+- **After the PR is merged:** `git revert -m 1 <merge-sha>` on `main` (or revert the squash commit) and push with
+  approval.
+- **A bad TestFlight build:** expire it in App Store Connect → TestFlight; fix, then tag a higher build number
+  (`ios-v0.1.0-2`). Build numbers can never be reused.
+- **After App Store release:** submit a fixed version with a higher version number. Use "Remove from sale" in App
+  Store Connect only for a serious problem.
+- **Dependencies:** `package-lock.json` is committed; `git checkout <sha> -- package.json package-lock.json && npm ci`
+  restores any earlier dependency set.
+
+## Decisions waiting for the owner
+
+- Age-rating answer for simulated gambling: "None" (4+, recommended) or "Infrequent/Mild" (13+). See
+  docs/STORE_LISTING.md.
+- Support/contact email for the privacy policy and the support page (placeholders in docs/PRIVACY.md and
+  docs/STORE_LISTING.md).
+- Where to host the privacy policy (e.g. GitHub Pages from `docs/`).
+- App name availability in App Store Connect, and the final copyright line.
+- Whether to make the repository public.
 
 ## Where things are
 
-- Docs: `docs/RULES.md` (research + rules), `docs/ARCHITECTURE.md`, `docs/RELEASE.md`, QA docs at the repo root.
-- Tracker: `QA_PROGRESS.md` (phase checklist), `KNOWN_ISSUES.md` (IDs QA-xx).
-- Commands:
-  - `npm test` runs all Vitest tests (unit + default-size simulations, about 1–2 min).
-  - `npx tsc --noEmit` type checks.
-  - `npm run build` builds the web app.
-  - `npx cap sync ios`, then `node scripts/check-mobile-config.mjs`, prepares and checks the iOS project.
-- The dev server for the browser pane is the `pinoy-mahjong` entry in `C:\Users\liuda\.claude\skills\.claude\launch.json` (port 5174).
-
-## Decisions so far
-
-- The QA scope is this app only (see QA_MASTER_PLAN.md). Android, multiplayer and monetization are out of scope.
-- All iPhone checks are browser emulation. Native verification needs a Mac or the macOS CI job.
-
-## Done so far on this branch (newest last)
-
-1. Phase 0 baseline and QA docs (bc19016)
-2. Phase 1 rules spec, oracle tests (31564d5)
-3. Phase 2 integrity, error boundary, UX fixes (2c2ffe4)
-4. Tooling: vite 8 / vitest 5 / ESLint 10, `npm run lint`, `npm run verify` (see git log)
-
-5. Coverage tooling + gap tests (99fb718)
-6. WIP (latest commit): QA-01 safe-area CSS vars, E2E hooks (src/ui/e2e.ts: ?scenario=, ?safe=),
-   Playwright suite (playwright.config.ts, tests/e2e/*), runs in local Edge.
-   Last run on iphone-14: 16/18 passed. Fixed since then, NOT yet re-run:
-   - J2 selector (modal "New game"); seat badge now role="group" (axe aria-prohibited-attr).
-   Still open from axe: label-content-name-mismatch (9 nodes on table+claim) — likely tile buttons whose
-   visible "J" badge is not in the aria-label; include "joker" text or mark badge aria-hidden (it is) and
-   check which nodes axe lists.
-
-## Next steps
-
-1. `npx playwright test` (all 5 projects); fix failures; review qa-artifacts/<project>/*.png screenshots.
-2. Phase 3 large simulations (1,000 games/variant with AI; 10k with test bots) in background; record stats.
-3. Performance numbers, security review write-up, CI workflow updates (lint, e2e job, path filters,
-   manual-only macOS job), docs/STORE_LISTING.md, docs/PRIVACY.md, RELEASE_READINESS.md, final verdict.
-
-See the unchecked phases in QA_PROGRESS.md and the open items in KNOWN_ISSUES.md.
+- Rules research and the rules text: `docs/RULES.md`; architecture: `docs/ARCHITECTURE.md`; release: `docs/RELEASE.md`.
+- QA: `QA_MASTER_PLAN.md`, `QA_PROGRESS.md`, `KNOWN_ISSUES.md`, `RULES_SPECIFICATION.md`, `RELEASE_READINESS.md`.
+- Tests: `tests/unit` (engine, rules, scoring, oracles, robustness), `tests/sim` (fuzz, AI, perf, large sims),
+  `tests/e2e` (Playwright journeys, layout, perf).
+- E2E-only hooks (`?seed=`, `?safe=`, `?scenario=`) exist only in dev and `VITE_E2E=1` builds, never in release.

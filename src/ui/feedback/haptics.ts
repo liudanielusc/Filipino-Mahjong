@@ -1,10 +1,13 @@
-// Haptics through Capacitor (native on iOS; navigator.vibrate on the web where supported).
+// Haptics through Capacitor, on the native app only. On the web the plugin's fallback lives in a
+// lazily loaded chunk that cannot load offline, and iPhone browsers have no vibration API anyway.
 
+import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 
 export type Buzz = 'light' | 'medium' | 'success';
 
 export function buzz(kind: Buzz): void {
+  if (!Capacitor.isNativePlatform()) return;
   try {
     const p =
       kind === 'success'

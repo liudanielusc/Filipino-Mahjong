@@ -11,6 +11,7 @@ test.describe('first launch and navigation', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Pinoy Mahjong' })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Continue/ })).toHaveCount(0);
+    await expect(page.getByText(/New to Filipino mahjong\? Start with How to play/)).toBeVisible(); // QA-15
     await page.getByRole('button', { name: 'How to play' }).click();
     await expect(page.getByRole('heading', { name: 'The table' })).toBeVisible();
     await page.getByRole('button', { name: 'Close' }).click();
@@ -116,6 +117,7 @@ test.describe('full games', () => {
     await playUntil(page, async () => (await page.locator('.actions__status', { hasText: 'Tap a tile' }).count()) > 0 || (await resultVisible(page)()));
     const rack = await rackLabels(page);
     await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByText(/New to Filipino mahjong/)).toHaveCount(0); // hint only before the first game
     await page.getByRole('button', { name: /^Continue/ }).click();
     expect(await rackLabels(page)).toEqual(rack);
     await page.reload();
@@ -152,11 +154,18 @@ test.describe('full games', () => {
     page.on('request', (r) => {
       if (!r.url().startsWith('http://localhost')) external.push(r.url());
     });
+    const errors: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(`${m.text()} ${m.location().url}`));
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('requestfailed', (r) => errors.push(`request failed: ${r.url()}`));
     await page.goto('/?seed=e2e-offline');
     await context.setOffline(true);
     await page.getByRole('button', { name: 'New game' }).click();
     await page.getByRole('button', { name: 'Start game' }).click();
     await playUntil(page, resultVisible(page));
     expect(external.filter((u) => !u.startsWith('data:'))).toEqual([]);
+    // the production build ships a strict CSP; a whole hand must run without a single violation or error
+    await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
+    expect(errors).toEqual([]);
   });
 });
