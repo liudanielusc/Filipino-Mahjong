@@ -12,11 +12,14 @@ import { createRng } from '../../src/engine/rng';
 import { getPreset } from '../../src/rules/presets';
 import { heuristicChoice } from '../helpers/bots';
 import { checkMatchInvariants } from '../helpers/invariants';
+import { crossCheckWins, legalWinCount } from '../helpers/crossCheck';
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
 const MODE = env.LARGE_SIM as 'ai' | 'bots' | undefined;
 const VARIANT = env.SIM_VARIANT ?? 'pinoyStandard';
 const GAMES = Number(env.SIM_GAMES ?? 100);
+// SIM_CROSSCHECK=1: before every action, play out every offered win on a copy and require it to settle
+const CROSS = env.SIM_CROSSCHECK === '1';
 const LEVELS: Difficulty[] = ['easy', 'medium', 'hard'];
 
 describe.skipIf(!MODE)('large simulation', () => {
@@ -30,6 +33,7 @@ describe.skipIf(!MODE)('large simulation', () => {
       seatsByLevel: { easy: 0, medium: 0, hard: 0 } as Record<Difficulty, number>,
       methods: {} as Record<string, number>, maxHandValue: 0, latencyMs: { p50: 0, p95: 0, p99: 0, max: 0 }, wallClockS: 0,
       // decisions over 100 ms, to replay and tell a slow position from GC or CPU contention
+      winsCrossChecked: 0,
       slowDecisions: [] as { game: number; step: number; level: Difficulty; ms: number }[],
     };
     const latencies: number[] = [];
@@ -66,6 +70,11 @@ describe.skipIf(!MODE)('large simulation', () => {
           if (seats.length === 0) {
             r.deadlocks++;
             throw new Error('no seat can act');
+          }
+          if (CROSS) {
+            const problems = crossCheckWins(m);
+            r.winsCrossChecked += legalWinCount(m);
+            if (problems.length) throw new Error(`cross-check: ${problems.join('; ')}`);
           }
           const seat = seats[0]!;
           let action;
@@ -105,7 +114,7 @@ describe.skipIf(!MODE)('large simulation', () => {
       r.latencyMs = { p50: q(0.5), p95: q(0.95), p99: q(0.99), max: Number(latencies.at(-1)!.toFixed(1)) };
     }
     mkdirSync('qa-artifacts', { recursive: true });
-    writeFileSync(`qa-artifacts/sim-${MODE}-${VARIANT}.json`, JSON.stringify(r, null, 2));
+    writeFileSync(`qa-artifacts/sim-${MODE}-${VARIANT}${CROSS ? '-crosscheck' : ''}.json`, JSON.stringify(r, null, 2));
     console.log(JSON.stringify(r));
     expect(r.completed).toBe(GAMES);
     expect(r.invariantViolations).toEqual([]);
