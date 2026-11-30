@@ -1,6 +1,7 @@
 // AI strength and robustness simulations.
 //   AI_HANDS=4000 npx vitest run tests/sim/ai.test.ts       (strength)
 //   AI_FUZZ_HANDS=10000 npx vitest run tests/sim/ai.test.ts  (no illegal moves, invariants)
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Difficulty } from '../../src/ai';
 import { applyMatchAction, createMatch, type MatchState } from '../../src/engine/match';
@@ -57,6 +58,7 @@ describe('AI strength', () => {
   it.each([
     ['pinoyStandard', PINOY_STANDARD],
     ['classicNoJoker', CLASSIC_NO_JOKER],
+    ['visayan', VISAYAN],
   ] as const)('%s: Hard beats Easy and Medium beats Easy', (_id, rules) => {
     const hardVsEasy = headToHead(rules, 'hard', 'easy', HANDS, `hve-${_id}`);
     const medVsEasy = headToHead(rules, 'medium', 'easy', HANDS, `mve-${_id}`);
@@ -66,10 +68,23 @@ describe('AI strength', () => {
     console.log(`[ai] ${_id} (${HANDS} hands) medium-vs-easy: ${report(medVsEasy, 'medium', 'easy')}`);
     const hardVsMed = headToHead(rules, 'hard', 'medium', HANDS, `hvm-${_id}`);
     console.log(`[ai] ${_id} (${HANDS} hands) hard-vs-medium: ${report(hardVsMed, 'hard', 'medium')}`);
+    if (env.AI_HANDS) {
+      const row = (t: Tally, s: Difficulty, w: Difficulty) => ({
+        strongQPerHand: +perSeat(t, s).toFixed(3), weakQPerHand: +perSeat(t, w).toFixed(3),
+        strongWinShare: +(t.wins[s] / t.hands).toFixed(3), strongDealInRate: +(t.dealIns[s] / t.seatsPlayed[s]).toFixed(3),
+        weakDealInRate: +(t.dealIns[w] / t.seatsPlayed[w]).toFixed(3),
+      });
+      mkdirSync('qa-artifacts', { recursive: true });
+      writeFileSync(`qa-artifacts/ai-strength-${_id}.json`, JSON.stringify({
+        hands: HANDS, hardVsEasy: row(hardVsEasy, 'hard', 'easy'), mediumVsEasy: row(medVsEasy, 'medium', 'easy'), hardVsMedium: row(hardVsMed, 'hard', 'medium'),
+      }, null, 2));
+    }
     expect(perSeat(hardVsEasy, 'hard')).toBeGreaterThan(perSeat(hardVsEasy, 'easy'));
     expect(hardVsEasy.wins.hard / hardVsEasy.hands).toBeGreaterThan(0.25); // more than a fair quarter
     expect(perSeat(medVsEasy, 'medium')).toBeGreaterThan(perSeat(medVsEasy, 'easy'));
-  }, 1_200_000);
+    // with enough hands to be meaningful, each level must beat the one below it (QA-11)
+    if (HANDS >= 1500) expect(perSeat(hardVsMed, 'hard')).toBeGreaterThan(perSeat(hardVsMed, 'medium'));
+  }, 3_600_000);
 });
 
 describe('AI fuzz', () => {

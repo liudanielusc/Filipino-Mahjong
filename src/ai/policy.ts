@@ -2,9 +2,12 @@
 // the legal actions the engine offered; the engine re-validates whatever it returns.
 //
 // Easy   — lowest shanten, ties and some slips chosen at random; claims anything that helps.
-// Medium — shanten, then ukeire (live improving tiles), plus flush leanings; selective claims.
-// Hard   — Medium plus defence: estimates opponents' readiness and discard danger, and folds
-//          (plays safe tiles) when it is far from ready against a likely-ready table.
+// Medium — shanten, then ukeire (live improving tiles); selective claims. Now and then (slip) it
+//          plays one of its next-best discards instead of the best one (QA-11: keeps the three
+//          levels clearly apart).
+// Hard   — always the best discard, plus flush leanings and defence: estimates opponents'
+//          readiness and discard danger, and folds (plays safe tiles) when it is far from ready
+//          against a likely-ready table.
 
 import type { Kind } from '../rules/catalog';
 import type { RulesConfig } from '../rules/schema';
@@ -30,7 +33,7 @@ interface Profile {
 
 const PROFILES: Record<Difficulty, Profile> = {
   easy: { useUkeire: false, useValue: false, useDefense: false, slip: 0.2, strictClaims: false },
-  medium: { useUkeire: true, useValue: true, useDefense: false, slip: 0, strictClaims: true },
+  medium: { useUkeire: true, useValue: false, useDefense: false, slip: 0.3, strictClaims: true },
   hard: { useUkeire: true, useValue: true, useDefense: true, slip: 0, strictClaims: true },
 };
 
@@ -125,7 +128,14 @@ function chooseDiscard(ctx: AiCtx, h: HandShape, discards: Extract<Action, { typ
   }
   scored.sort((a, b) => b.score - a.score || a.kind - b.kind);
   const best = scored[0]!;
-  if (profile.useUkeire) return best.action;
+  if (profile.useUkeire) {
+    if (profile.slip > 0 && rng.next() < profile.slip) {
+      // a near miss: one of the next-best discards that keeps the same shanten
+      const near = scored.slice(1, 4).filter((s) => s.sh === best.sh);
+      if (near.length) return near[rng.int(near.length)]!.action;
+    }
+    return best.action;
+  }
   // Easy: any tile that keeps the lowest shanten, and now and then one that does not
   const margin = rng.next() < profile.slip ? 1 : 0;
   const pool = scored.filter((s) => s.sh <= best.sh + margin);
