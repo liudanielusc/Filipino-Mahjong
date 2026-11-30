@@ -2,6 +2,9 @@
 // swap in Capacitor Preferences (Phase 8) without touching callers. Every access is guarded: a
 // private window or blocked storage must never break the game, it just stops saving.
 
+import { Capacitor } from '@capacitor/core';
+import { Preferences } from '@capacitor/preferences';
+
 export interface KeyValueStore {
   get(key: string): string | null;
   set(key: string, value: string): void;
@@ -32,9 +35,7 @@ export function memoryStore(initial: Record<string, string> = {}): KeyValueStore
  */
 export async function createPlatformStore(): Promise<KeyValueStore> {
   try {
-    const { Capacitor } = await import('@capacitor/core');
     if (!Capacitor.isNativePlatform()) return browserStore();
-    const { Preferences } = await import('@capacitor/preferences');
     const cache = memoryStore();
     for (const key of Object.values(STORAGE_KEYS)) {
       const { value } = await Preferences.get({ key });

@@ -12,9 +12,9 @@ Severity follows QA_MASTER_PLAN.md.
 | QA-05 | P2 | UX | Starting a new game silently replaces the saved game; no confirmation. | fixed: confirmation before a new game replaces a game in progress |
 | QA-06 | P2 | UX | Sound can only be toggled from the setup screen, not during a game. | fixed: Sound on/off button on the table |
 | QA-07 | P2 | Accessibility | Whose turn it is relies mainly on a gold glow (colour); needs a non-colour cue. | fixed: ▶ marker and "to play" in the seat label, as well as the glow |
-| QA-08 | P2 | Security (dev only) | `npm audit`: 6 vulnerabilities in dev/test tooling (vite 5, vitest 2, esbuild, tinypool). None ship in the app bundle (`npm audit --omit=dev` = 0). | open |
+| QA-08 | P2 | Security (dev only) | `npm audit`: 6 vulnerabilities in dev/test tooling (vite 5, vitest 2, esbuild, tinypool). None ship in the app bundle (`npm audit --omit=dev` = 0). | fixed: vite 8.4, vitest 5.1, plugin-react 6.3, Capacitor 8.6.3; `npm audit` = 0 (all deps) |
 | QA-09 | P2 | Debug exposure | `?seed=` URL parameter fixes the deal in production builds; should be dev-only. | fixed: `?seed=` only in dev and `VITE_E2E=1` builds |
-| QA-10 | P2 | Code quality | No lint step; one unused parameter (`ai/policy.ts`). | open |
+| QA-10 | P2 | Code quality | No lint step; one unused parameter (`ai/policy.ts`). | fixed: ESLint 10 + typescript-eslint + react-hooks (`npm run lint`); found and fixed 2 setState-in-effect patterns; engine code may not import UI (lint rule) |
 | QA-11 | P2 | AI | Hard is only marginally stronger than Medium (+0.06 to +0.3 q/hand over 1,200–2,000 hands). | open |
 | QA-12 | P2 | Accessibility | Text sizes are fixed px; iOS Dynamic Type is not followed. | open |
 | QA-13 | P2 | CI | CI runs on every push with no path filters and no E2E job; no simulator-build job. | open |

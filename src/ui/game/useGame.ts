@@ -27,13 +27,9 @@ export interface GameApi {
 }
 
 export function useGame(initial: GameSession, onChange: (s: GameSession) => void, speed: Speed): GameApi {
+  // The caller keys this component by session, so a new game remounts with fresh state.
   const [session, setSession] = useState(initial);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setSession(initial);
-    setError(null);
-  }, [initial]);
 
   useEffect(() => {
     onChange(session);

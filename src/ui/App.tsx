@@ -155,7 +155,7 @@ export function App({ store }: { store: KeyValueStore }) {
         />
       )}
       {screen === 'game' && active && (
-        <Game session={active} settings={settings} onChange={persist} onSettings={setSettings} onMenu={(w) => setScreen(w === 'new' ? 'setup' : 'home')} />
+        <Game key={`${active.match.seed}|${active.startedAt}`} session={active} settings={settings} onChange={persist} onSettings={setSettings} onMenu={(w) => setScreen(w === 'new' ? 'setup' : 'home')} />
       )}
       {rulesFor && <RulesOverlay rules={rulesFor} onClose={() => setRulesFor(null)} />}
       </ErrorBoundary>
