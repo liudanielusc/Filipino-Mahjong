@@ -10,6 +10,8 @@
 //
 //   COMBO_CONFIGS=400 COMBO_GAMES=5 npx vitest run tests/sim/combos.test.ts
 // Default (part of `npm test`): 8 configs × 2 games. Large runs write qa-artifacts/sim-combos.json.
+// Reproduce one failure exactly (same ruleset, players and seed):
+//   COMBO_REPLAY=combo-20-1 COMBO_GAMES=5 npx vitest run tests/sim/combos.test.ts
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { type Difficulty, aiAction } from '../../src/ai';
@@ -29,6 +31,7 @@ const env = (globalThis as { process?: { env: Record<string, string | undefined>
 const CONFIGS = Number(env.COMBO_CONFIGS ?? 8);
 const GAMES = Number(env.COMBO_GAMES ?? 2);
 const LARGE = env.COMBO_CONFIGS !== undefined;
+const REPLAY = env.COMBO_REPLAY;
 
 type Player = 'bot' | Difficulty;
 const PLAYERS: Player[] = ['bot', 'easy', 'medium', 'hard'];
@@ -51,6 +54,31 @@ function choose(m: MatchState, seat: Seat, who: Player, rng: Rng): Action {
   return who === 'bot' ? heuristicChoice(m.hand, m.rules, seat, rng) : aiAction(m.hand, m.rules, seat, who, rng);
 }
 
+interface Planned {
+  cfg: number;
+  g: number;
+  seed: string;
+  rules: RulesConfig;
+  players: Player[];
+}
+
+/** The deterministic run plan: the same configs, players and seeds every time. */
+function* schedule(configs: number, games: number, stats: { rejectedConfigs: number }): Generator<Planned> {
+  const rng = createRng('combos');
+  for (let cfg = 0; cfg < configs; ) {
+    const rules = randomRules(rng);
+    if (!rules) {
+      stats.rejectedConfigs++;
+      continue;
+    }
+    for (let g = 0; g < games; g++) {
+      const players = [0, 1, 2, 3].map(() => PLAYERS[rng.int(PLAYERS.length)]!);
+      yield { cfg, g, seed: `combo-${cfg}-${g}`, rules, players };
+    }
+    cfg++;
+  }
+}
+
 describe('rule combinations with win cross-check', () => {
   it(`${CONFIGS} random rulesets × ${GAMES} games`, () => {
     const out = {
@@ -58,51 +86,55 @@ describe('rule combinations with win cross-check', () => {
       winsCrossChecked: 0, methods: {} as Record<string, number>, failures: [] as string[], wallClockS: 0,
     };
     const t0 = performance.now();
-    const rng = createRng('combos');
-    while (out.configs < CONFIGS) {
-      const rules = randomRules(rng);
-      if (!rules) {
-        out.rejectedConfigs++;
-        continue;
+    let replayed: { error: string; rules: RulesConfig; players: Player[]; match: MatchState } | null = null;
+    let lastCfg = -1;
+    const replayCfg = REPLAY ? Number(REPLAY.split('-')[1]) + 1 : CONFIGS;
+    for (const { cfg, seed, rules, players } of schedule(replayCfg, GAMES, out)) {
+      if (cfg !== lastCfg) {
+        out.configs++;
+        lastCfg = cfg;
       }
-      const cfg = out.configs++;
-      for (let g = 0; g < GAMES; g++) {
-        out.games++;
-        const seed = `combo-${cfg}-${g}`;
-        const players = [0, 1, 2, 3].map(() => PLAYERS[rng.int(PLAYERS.length)]!);
-        const prng = createRng(`${seed}-players`);
-        let m = createMatch(rules, seed);
-        try {
-          for (let step = 0; m.phase !== 'matchOver'; step++) {
-            if (step > 50_000) throw new Error('step limit');
-            if (m.phase === 'handOver') {
-              const last = m.history.at(-1)!;
-              out.hands++;
-              if (last.result.kind === 'draw') out.draws++;
-              else {
-                out.wins++;
-                if (last.result.wins.length > 1) out.multiWinHands++;
-                for (const w of last.result.wins) out.methods[w.method] = (out.methods[w.method] ?? 0) + 1;
-              }
-              m = applyMatchAction(m, { type: 'nextHand' }).match;
-              continue;
+      if (REPLAY && seed !== REPLAY) continue;
+      out.games++;
+      const prng = createRng(`${seed}-players`);
+      let m = createMatch(rules, seed);
+      try {
+        for (let step = 0; m.phase !== 'matchOver'; step++) {
+          if (step > 50_000) throw new Error('step limit');
+          if (m.phase === 'handOver') {
+            const last = m.history.at(-1)!;
+            out.hands++;
+            if (last.result.kind === 'draw') out.draws++;
+            else {
+              out.wins++;
+              if (last.result.wins.length > 1) out.multiWinHands++;
+              for (const w of last.result.wins) out.methods[w.method] = (out.methods[w.method] ?? 0) + 1;
             }
-            const problems = crossCheckWins(m);
-            out.winsCrossChecked += legalWinCount(m);
-            if (problems.length) throw new Error(`cross-check: ${problems.join('; ')}`);
-            const seat = seatsToAct(m.hand, m.rules)[0]!;
-            m = applyMatchAction(m, choose(m, seat, players[seat]!, prng)).match;
-            out.actions++;
-            checkMatchInvariants(m);
+            m = applyMatchAction(m, { type: 'nextHand' }).match;
+            continue;
           }
-          out.completed++;
-        } catch (e) {
-          if (out.failures.length < 30) out.failures.push(`${seed} [${rules.id} ${JSON.stringify(players)}]: ${(e as Error).message}`);
+          const problems = crossCheckWins(m);
+          out.winsCrossChecked += legalWinCount(m);
+          if (problems.length) throw new Error(`cross-check: ${problems.join('; ')}`);
+          const seat = seatsToAct(m.hand, m.rules)[0]!;
+          m = applyMatchAction(m, choose(m, seat, players[seat]!, prng)).match;
+          out.actions++;
+          checkMatchInvariants(m);
         }
+        out.completed++;
+      } catch (e) {
+        if (REPLAY) {
+          replayed = { error: (e as Error).message, rules, players, match: m };
+        }
+        if (out.failures.length < 100) out.failures.push(`${seed} [${rules.id} ${JSON.stringify(players)}]: ${(e as Error).message}`);
       }
     }
     out.wallClockS = Math.round((performance.now() - t0) / 1000);
-    if (LARGE) {
+    if (REPLAY && replayed) {
+      mkdirSync('qa-artifacts', { recursive: true });
+      writeFileSync(`qa-artifacts/replay-${REPLAY}.json`, JSON.stringify(replayed, null, 1));
+    }
+    if (LARGE && !REPLAY) {
       mkdirSync('qa-artifacts', { recursive: true });
       writeFileSync('qa-artifacts/sim-combos.json', JSON.stringify(out, null, 2));
     }
