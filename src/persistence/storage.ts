@@ -1,5 +1,5 @@
-// Key-value storage behind one small interface. Web builds use localStorage; the iOS build will
-// swap in Capacitor Preferences (Phase 8) without touching callers. Every access is guarded: a
+// Key-value storage behind one small interface. Web builds use localStorage; the iOS app uses
+// Capacitor Preferences (UserDefaults) through the same interface. Every access is guarded: a
 // private window or blocked storage must never break the game, it just stops saving.
 
 import { Capacitor } from '@capacitor/core';
