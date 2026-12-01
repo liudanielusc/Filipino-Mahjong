@@ -7,9 +7,11 @@ viewports; they are not native results.
 
 ## 1. Executive verdict
 
-**CONDITIONAL GO: ready for TestFlight acceptance testing once the external steps in section 12 are done.**
+**GO for TestFlight.** No engineering blockers remain. The app builds and launches on iOS (Simulator, Xcode 26.6).
+What remains is the owner's App Store Connect setup and upload (section 12), physical-iPhone acceptance (section 13)
+and the owner's decisions and submission (section 14).
 
-- **Zero open P0/P1 defects.** 28 issues were found; every P0 and P1 is fixed, with a regression test.
+- **Zero open P0/P1 defects.** 29 issues were found; every P0 and P1 is fixed, with a regression test.
 - **Zero known scoring crashes, illegal game states or tile-conservation violations** across 44,000 simulated
   matches:
   - 33,000 on the shipped presets;
@@ -22,13 +24,12 @@ viewports; they are not native results.
 - **App Store metadata and compliance documents are prepared** (docs/STORE_LISTING.md, docs/PRIVACY.md,
   docs/SUPPORT.md).
 
-**Why the GO is conditional:**
-1. The iOS project has never been compiled. There is no Mac here. The first native build happens in the manual
-   `ios-simulator.yml` job or in the signed release job.
-2. Signing needs the owner's App Store Connect setup and secrets.
-3. A support/contact address must be filled in before the privacy policy and support page are published.
-
-None of these can be completed from this machine without the owner.
+**What only the owner can do:**
+1. **Signing and upload:** create the App Store Connect app record and the `app-store` environment secrets, then
+   push the tag `ios-v1.0.0-1`.
+2. **Device check:** the app has run in the iOS Simulator but not yet on an iPhone. Section 13 covers what only a
+   device can show.
+3. **Public pages:** fill in a support/contact address, then publish the privacy policy and support page.
 
 ## 2. Build identity
 
@@ -50,7 +51,7 @@ None of these can be completed from this machine without the owner.
 | P0 | 1 (QA-22 scoring crash, Visayan) | 1 | 0 |
 | P1 | 7 (QA-01 safe-area rack, 02 save integrity, 03 no error boundary, 04 raw engine error, 16 lifted tile covered, 20 release-config blocker, 25 endless match under a house rule) | 7 | 0 |
 | P2 | 15 | 14 | 1: QA-12 Dynamic Type (documented, post-launch) |
-| P3 | 4 | 3 | 1: QA-14 per-game history (feature, post-launch) |
+| P3 | 5 (incl. QA-29, found natively) | 4 | 1: QA-14 per-game history (feature, post-launch) |
 | Test harness only | 1 (QA-26) | 1 | 0 |
 
 Every fixed defect is guarded by a regression test or an automated gate (lint, audit, config gate, CI). Defects found this
@@ -222,7 +223,10 @@ to its tests.
 | Config gate (`scripts/check-mobile-config.mjs`) | passes. It checks: bundle ID; encryption key; privacy manifest; iPhone-only; landscape-only; full screen; `CAPACITOR_DEBUG = false`; iOS 15 target; version 1.0.0 matches `package.json`; app icon; branded launch image (not the Capacitor placeholder) |
 | App icon | 1024 × 1024, RGB, no alpha, drawn in code |
 | Launch screen | felt background with the app's tile, drawn in code (`scripts/make-splash.py`) |
-| Xcode compile, simulator run, device run | **not executed** (no Mac). First compile: `ios-simulator.yml` (manual) or the signed release job |
+| Xcode compile (Debug, iOS Simulator SDK 26.5, Xcode 26.6) | ✅ `** BUILD SUCCEEDED **`, GitHub macOS runner. Runs [46592417400](https://github.com/liudanielusc/Filipino-Mahjong/actions/runs/46592417400), [46594071759](https://github.com/liudanielusc/Filipino-Mahjong/actions/runs/46594071759) and [46597279626](https://github.com/liudanielusc/Filipino-Mahjong/actions/runs/46597279626) |
+| Simulator launch (iPhone Pro simulator, cold boot) | ✅ installs and launches. At 2 s the screen is the felt colour, the web view background set by the QA-29 fix (it was white before). At 8 s and 20 s it shows the main menu: tiles in system Chinese fonts, the first-launch hint, landscape, clear of the Dynamic Island. |
+| App log during launch | ✅ no JavaScript errors, no Content-Security-Policy violations (WebKit/simulator housekeeping messages only) |
+| Release archive, signing, device run | not executed: needs the owner's signing secrets (release workflow) and an iPhone |
 
 ## 10. App Store submission readiness
 
@@ -241,19 +245,18 @@ to its tests.
 
 ## 11. Tests that could not be executed here
 
-- Any native iOS build, Simulator run or device run. The checks still owed are:
-  - WKWebView rendering;
-  - real safe areas and the Dynamic Island;
+- A device run. The Simulator build and launch did run (section 9). Still owed on a real iPhone:
+  - real-touch input;
+  - real safe areas on a device;
   - haptics;
   - sound after the first tap;
   - VoiceOver on device;
   - backgrounding;
   - termination by the system or the user;
   - low-memory behaviour;
-  - launch-screen-to-app transition;
   - Instruments profiling.
-- The GitHub Actions workflows (`ci.yml`, `ios-simulator.yml`, `ios-release.yml`). They are YAML-valid and
-  reviewed but have never run: the repository does not exist, and running them needs the owner's approval.
+- `ios-release.yml` (signed archive and upload) has never run: it needs the owner's secrets and tag. `ci.yml`
+  and `ios-simulator.yml` have run green on GitHub.
 - Signing, archive, upload and TestFlight processing.
 - Dynamic Type / Larger Text (QA-12: the app does not follow it; documented).
 - Real-phone performance. Browser CPU throttling is only a proxy.

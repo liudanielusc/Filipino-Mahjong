@@ -64,7 +64,8 @@ Screenshots, simulation JSON and performance JSON land in `qa-artifacts/` (git-i
    ```
    This runs `ci.yml` once (Linux: verify job, then the Playwright e2e job). Check that both jobs pass.
 3. Merge the PR when CI is green (`gh pr merge --squash` or a merge commit; the owner chooses).
-4. First native compile, unsigned, on the macOS runner (manual job, roughly 10 macOS minutes):
+4. ~~First native compile~~ — done: builds and launches in the Simulator (Xcode 26.6). To repeat it (about 10 macOS
+   minutes, free on a public repository):
    ```bash
    gh workflow run ios-simulator.yml --ref main -f launch=true
    gh run watch

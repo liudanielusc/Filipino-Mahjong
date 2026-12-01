@@ -1,8 +1,8 @@
 # Release readiness — scorecard
 
 Summary of RELEASE_CERTIFICATION.md (the full evidence) for Pinoy Mahjong 1.0.0, as of 30 November 2026.
-**Verdict: CONDITIONAL GO.** Ready for TestFlight acceptance once the owner opens and merges the PR, runs the first
-native build and sets up signing. Nothing native has been executed yet.
+**Verdict: GO for TestFlight.** The app builds and launches in the iOS Simulator (Xcode 26.6), and every automated
+gate is green. What remains is the owner's: signing setup and upload, iPhone acceptance testing, and submission.
 
 | # | Area | Score | Basis |
 |---|---|---|---|
@@ -16,15 +16,15 @@ native build and sets up signing. Nothing native has been executed yet.
 | 8 | Security | 9 / 10 | No network, strict CSP, no secrets, no debug surface in release, audit 0 |
 | 9 | Privacy | 10 / 10 | Collects nothing; privacy manifest; App Privacy "Data Not Collected" |
 | 10 | Automated tests | 9 / 10 | 235 Vitest tests; 91 Playwright tests on 5 viewports, green in GitHub CI; regression test per defect; deterministic replays; non-UI coverage about 97% lines |
-| 11 | CI / release workflows | 8 / 10 | CI green on GitHub for the final code; Xcode 26 enforced; the signed release workflow has never run (needs secrets) |
-| 12 | Native iOS readiness | 5 / 10 | Static gate passes; never compiled, run or signed (no Mac) |
+| 11 | CI / release workflows | 9 / 10 | `ci.yml` and `ios-simulator.yml` green on GitHub; Xcode 26 enforced; the signed release workflow has never run (needs secrets) |
+| 12 | Native iOS readiness | 7 / 10 | Builds with Xcode 26.6 and launches to the menu in the iOS Simulator (no JS or CSP errors; QA-29 fixed); not yet signed or run on a device |
 | 13 | App Store readiness | 7 / 10 | Listing, audit, privacy, support, compliance, licenses ready; screenshots, contact address and age-rating choice outstanding |
-| | **Overall** | **82 / 100** | Weighted equally (sum of 13 scores × 100 / 130 = 82) |
+| | **Overall** | **85 / 100** | Weighted equally (sum of 13 scores × 100 / 130 = 84.6) |
 
-## What moves it to GO
+## Remaining steps to the App Store
 
-1. PR opened on `liudanielusc/Filipino-Mahjong`, CI green, merged (HANDOFF.md).
-2. `ios-simulator.yml` compiles and launches the app (first native build).
+1. ✅ PR #1 merged with CI green; PR #2 (launch flash) merged.
+2. ✅ `ios-simulator.yml` compiles and launches the app.
 3. App Store Connect record and the `app-store` environment secrets; tag `ios-v1.0.0-1` uploads a build.
 4. Physical-iPhone acceptance checklist passed (RELEASE_CERTIFICATION.md §13).
 5. Contact address, privacy and support URLs, screenshots and the age-rating choice.
