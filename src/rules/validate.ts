@@ -11,6 +11,9 @@ export interface RulesValidation {
 
 const WIND_LENGTHS = new Set(['east', 'eastSouth', 'full']);
 
+export const LONG_GAME_WARNING =
+  'With a minimum above a plain win, many hands end in a draw, and the máno keeps the deal after a draw, so a game can run very long. Lower the minimum or let the deal pass after a draw.';
+
 export function validateRules(rules: RulesConfig): RulesValidation {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -62,6 +65,16 @@ export function validateRules(rules: RulesConfig): RulesValidation {
     errors.push('The payout cap must be a positive whole number of quarter-units, or none.');
   }
   if (!rules.scoring.table.ambitions.base.enabled) warnings.push('The base win payout is switched off.');
+
+  // Minimum hand vs cap and the dealer-on-draw rule (QA-27, found by the rule-combination simulation).
+  const min = rules.scoring.minHandValue;
+  if (min > 0 && rules.scoring.cap !== null && rules.scoring.cap < min) {
+    errors.push('The minimum hand is above the payout cap, so no hand could ever win.');
+  }
+  const plainWin = rules.scoring.table.ambitions.base.enabled ? rules.scoring.table.ambitions.base.value : 0;
+  if (min > plainWin && rules.dealer.retainOnDraw) {
+    warnings.push(LONG_GAME_WARNING);
+  }
 
   if (rules.scoring.table.instants.thirteenFlowers.enabled && tiles.flowerCount < 13) {
     warnings.push(`Thirteen flowers can never happen with only ${tiles.flowerCount} flower tiles.`);

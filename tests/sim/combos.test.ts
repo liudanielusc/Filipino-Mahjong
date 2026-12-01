@@ -21,7 +21,7 @@ import { createRng, type Rng } from '../../src/engine/rng';
 import type { Seat } from '../../src/engine/seating';
 import { PRESETS } from '../../src/rules/presets';
 import type { RulesConfig } from '../../src/rules/schema';
-import { validateRules } from '../../src/rules/validate';
+import { LONG_GAME_WARNING, validateRules } from '../../src/rules/validate';
 import { FIELDS } from '../../src/ui/setup/fields';
 import { heuristicChoice } from '../helpers/bots';
 import { checkMatchInvariants } from '../helpers/invariants';
@@ -84,6 +84,8 @@ describe('rule combinations with win cross-check', () => {
     const out = {
       configs: 0, rejectedConfigs: 0, games: 0, completed: 0, hands: 0, wins: 0, multiWinHands: 0, draws: 0, actions: 0,
       winsCrossChecked: 0, methods: {} as Record<string, number>, failures: [] as string[], wallClockS: 0,
+      // games stopped at the step limit under a ruleset the setup screen warns can run very long (QA-27)
+      longGamesWarned: [] as string[],
     };
     const t0 = performance.now();
     let replayed: { error: string; rules: RulesConfig; players: Player[]; match: MatchState } | null = null;
@@ -123,6 +125,12 @@ describe('rule combinations with win cross-check', () => {
         }
         out.completed++;
       } catch (e) {
+        const warned = validateRules(rules).warnings.includes(LONG_GAME_WARNING);
+        if ((e as Error).message === 'step limit' && warned && m.phase === 'playing' && m.history.length > 100) {
+          out.longGamesWarned.push(`${seed}: ${m.history.length} hands, ${m.history.filter((h) => h.result.kind === 'draw').length} draws`);
+          out.games--; // not a completed game, and not a failure: the player was warned and can quit at any time
+          continue;
+        }
         if (REPLAY) {
           replayed = { error: (e as Error).message, rules, players, match: m };
         }
