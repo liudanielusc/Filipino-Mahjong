@@ -160,6 +160,27 @@ test.describe('full games', () => {
     await expect(page.locator('.seat-badge__level')).toHaveText(['Hard', 'Hard', 'Hard']);
   });
 
+  test('J22 a long-game house rule is flagged, and a player can always leave or restart a match', async ({ page }) => {
+    acceptDialogs(page);
+    await page.goto('/?seed=e2e-longgame');
+    await page.getByRole('button', { name: 'New game' }).click();
+    const warning = page.getByText(/many hands end in a draw/);
+    await expect(warning).toHaveCount(0);
+    await setSelect(page, 'Minimum hand', '8'); // 2 units: above a plain win
+    await expect(warning).toBeVisible(); // QA-27: shown before the game starts
+    await expect(page.getByRole('button', { name: 'Start game' })).toBeEnabled(); // a warning, not an error
+    await page.getByRole('button', { name: 'Start game' }).click();
+    await expect(page.locator('.rack .tile').first()).toBeVisible();
+    // leave mid-match, then restart with a fresh game (the replace prompt is accepted)
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('button', { name: /^Continue/ })).toBeVisible();
+    await page.getByRole('button', { name: 'New game' }).click();
+    await setSelect(page, 'Minimum hand', '0');
+    await expect(warning).toHaveCount(0);
+    await page.getByRole('button', { name: 'Start game' }).click();
+    await expect(page.locator('.rack .tile').first()).toBeVisible();
+  });
+
   test('J16 sound and motion settings persist', async ({ page }) => {
     await startDefaultGame(page, 'e2e-sound');
     await page.getByRole('button', { name: 'Sound on' }).click();

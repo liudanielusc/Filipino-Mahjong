@@ -125,9 +125,13 @@ describe('rule combinations with win cross-check', () => {
         }
         out.completed++;
       } catch (e) {
+        // Excused only when all of these hold, so a real loop, stall or progression bug still fails:
+        // the setup screen warned about this ruleset, every one of 100+ hands ended properly (invariants
+        // were checked on every action), and at least 90% of them were draws, the documented cause.
         const warned = validateRules(rules).warnings.includes(LONG_GAME_WARNING);
-        if ((e as Error).message === 'step limit' && warned && m.phase === 'playing' && m.history.length > 100) {
-          out.longGamesWarned.push(`${seed}: ${m.history.length} hands, ${m.history.filter((h) => h.result.kind === 'draw').length} draws`);
+        const draws = m.history.filter((h) => h.result.kind === 'draw').length;
+        if ((e as Error).message === 'step limit' && warned && m.phase === 'playing' && m.history.length > 100 && draws >= 0.9 * m.history.length) {
+          out.longGamesWarned.push(`${seed}: ${m.history.length} hands, ${draws} draws`);
           out.games--; // not a completed game, and not a failure: the player was warned and can quit at any time
           continue;
         }
