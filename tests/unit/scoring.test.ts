@@ -214,4 +214,18 @@ describe('minimum hand', () => {
     const afterFlush = apply(flush, rules, { type: 'discard', seat: 0, tile: tileIn(flush, rules, 0, '9m') }).state;
     expect(legalActions(afterFlush, rules, 1).map((a) => a.type)).toContain('claimWin');
   });
+
+  it('QA-25: the máno bonus does not count toward the minimum', () => {
+    // The same 7 q hand, held by the máno with a 4 q bonus and a 2 q streak bonus × 3: worth 17 q to the máno, but
+    // the hand itself is below the 8 q minimum. Counting the bonus let a máno on a streak win while nobody else
+    // could, so the deal never passed (found by the rule-combination simulation, combo-211).
+    const rules = rulesWith({ scoring: { minHandValue: 8 }, dealer: { bonus: 4, streakBonus: 2 } });
+    const small = buildHand({ rules, hands: ['9s 111p', '123m 456m 789p 123s 456s 9s', '', ''], flowers: { 1: '1z' }, dealer: 1, dealerStreak: 3, turn: 0 });
+    const afterSmall = apply(small, rules, { type: 'discard', seat: 0, tile: tileIn(small, rules, 0, '9s') }).state;
+    expect(legalActions(afterSmall, rules, 1).map((a) => a.type)).not.toContain('claimWin');
+    // a hand that clears the minimum on its own still wins, and the bonus is still paid
+    const flush = buildHand({ rules, hands: ['9m 111p', '123m 456m 789m 123m 456m 9m', '', ''], flowers: { 1: '1z' }, dealer: 1, dealerStreak: 3, turn: 0 });
+    const afterFlush = apply(flush, rules, { type: 'discard', seat: 0, tile: tileIn(flush, rules, 0, '9m') }).state;
+    expect(legalActions(afterFlush, rules, 1).map((a) => a.type)).toContain('claimWin');
+  });
 });

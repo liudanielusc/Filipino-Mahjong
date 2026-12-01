@@ -18,12 +18,16 @@ import { StatsScreen } from './StatsScreen';
 import { Table } from './table/Table';
 import { TutorialScreen } from './tutorial/TutorialScreen';
 import { unlockAudio } from './feedback/sound';
+import { ErrorBoundary } from './ErrorBoundary';
+import { scenarioSession } from './e2e';
 import './styles.css';
 
 type Screen = 'home' | 'setup' | 'game' | 'stats' | 'tutorial';
 const DEFAULT_LEVELS: Levels = ['medium', 'medium', 'medium', 'medium'];
 
+/** `?seed=` fixes the deal. Only for development and end-to-end test builds (QA-09). */
 function seedFromUrl(): string | null {
+  if (!import.meta.env.DEV && import.meta.env.VITE_E2E !== '1') return null;
   try {
     return new URLSearchParams(window.location.search).get('seed');
   } catch {
@@ -31,12 +35,18 @@ function seedFromUrl(): string | null {
   }
 }
 
-function Game({ session, settings, onChange, onMenu }: { session: GameSession; settings: Settings; onChange: (s: GameSession) => void; onMenu: (w: 'home' | 'new') => void }) {
+function Game({ session, settings, onChange, onMenu, onSettings }: { session: GameSession; settings: Settings; onChange: (s: GameSession) => void; onMenu: (w: 'home' | 'new') => void; onSettings: (s: Settings) => void }) {
   const game = useGame(session, onChange, settings.speed);
   const [overlay, setOverlay] = useState<null | 'rules' | 'jokers'>(null);
   return (
     <>
-      <Table game={game} levels={game.session.levels} sound={settings.sound} onMenu={(w) => (w === 'rules' || w === 'jokers' ? setOverlay(w) : onMenu(w))} />
+      <Table
+        game={game}
+        levels={game.session.levels}
+        sound={settings.sound}
+        onToggleSound={() => onSettings({ ...settings, sound: !settings.sound })}
+        onMenu={(w) => (w === 'rules' || w === 'jokers' ? setOverlay(w) : onMenu(w))}
+      />
       <ResultModal match={game.match} onNext={game.nextHand} onNewGame={() => onMenu('new')} />
       {overlay && <RulesOverlay rules={game.match.rules} onClose={() => setOverlay(null)} {...(overlay === 'jokers' ? { focus: 'jokers' as const } : {})} />}
     </>
@@ -48,8 +58,11 @@ export function App({ store }: { store: KeyValueStore }) {
   const [customPresets, setCustomPresets] = useState<CustomPreset[]>(() => loadCustomPresets(store));
   const [saved, setSaved] = useState<GameSession | null>(() => loadSession(store));
   const [stats, setStats] = useState<Stats>(() => loadStats(store));
-  const [active, setActive] = useState<GameSession | null>(null);
-  const [screen, setScreen] = useState<Screen>('home');
+  // E2E builds can open the table in an exact scripted position (?scenario=…)
+  // the build-time check lets release builds drop the E2E module entirely
+  const [scenario] = useState(() => (import.meta.env.DEV || import.meta.env.VITE_E2E === '1' ? scenarioSession(DEFAULT_LEVELS) : null));
+  const [active, setActive] = useState<GameSession | null>(scenario);
+  const [screen, setScreen] = useState<Screen>(scenario ? 'game' : 'home');
   const [rulesFor, setRulesFor] = useState<RulesConfig | null>(null);
   const last = useMemo(() => loadLastSetup(store), [store]);
 
@@ -67,6 +80,7 @@ export function App({ store }: { store: KeyValueStore }) {
 
   const persist = useCallback(
     (s: GameSession) => {
+      if (s.scripted) return; // E2E scenario positions are never saved or counted
       setStats((prev) => {
         const next = updateStats(prev, s);
         if (next !== prev) saveStats(store, next);
@@ -84,6 +98,8 @@ export function App({ store }: { store: KeyValueStore }) {
   );
 
   const start = ({ rules, presetId, levels }: SetupResult) => {
+    // QA-05: starting over replaces the saved game, so ask first
+    if (saved && !window.confirm('You have a game in progress. Start a new game and replace it?')) return;
     saveLastSetup(store, { presetId, levels });
     const session = createSession(rules, seedFromUrl() ?? `game-${Date.now().toString(36)}`, levels, settings.speed);
     saveSession(store, session);
@@ -94,6 +110,15 @@ export function App({ store }: { store: KeyValueStore }) {
 
   return (
     <div className={`app${settings.animation === 'reduced' ? ' reduce-motion' : ''}`}>
+      <ErrorBoundary
+        onHome={() => setScreen('home')}
+        onDiscardGame={() => {
+          clearSession(store);
+          setSaved(null);
+          setActive(null);
+          setScreen('home');
+        }}
+      >
       {screen === 'home' && (
         <HomeScreen
           saved={saved}
@@ -107,6 +132,7 @@ export function App({ store }: { store: KeyValueStore }) {
           onTutorial={() => setScreen('tutorial')}
           onStats={() => setScreen('stats')}
           onRules={() => setRulesFor(PINOY_STANDARD)}
+          firstVisit={!saved && stats.hands.played === 0}
         />
       )}
       {screen === 'setup' && (
@@ -135,9 +161,10 @@ export function App({ store }: { store: KeyValueStore }) {
         />
       )}
       {screen === 'game' && active && (
-        <Game session={active} settings={settings} onChange={persist} onMenu={(w) => setScreen(w === 'new' ? 'setup' : 'home')} />
+        <Game key={`${active.match.seed}|${active.startedAt}`} session={active} settings={settings} onChange={persist} onSettings={setSettings} onMenu={(w) => setScreen(w === 'new' ? 'setup' : 'home')} />
       )}
       {rulesFor && <RulesOverlay rules={rulesFor} onClose={() => setRulesFor(null)} />}
+      </ErrorBoundary>
       <div className="rotate-hint" aria-hidden="true">Turn your phone sideways to play</div>
     </div>
   );

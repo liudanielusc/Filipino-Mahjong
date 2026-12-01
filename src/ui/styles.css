@@ -14,7 +14,14 @@
   --card: #fffaf0;
   --card-ink: #20302a;
 
-  --rack-w: clamp(26px, calc((100vw - 40px) / 18.6), 54px);
+  /* safe areas (notch / Dynamic Island in landscape, home indicator). E2E builds can override these
+     to simulate an iPhone, since desktop browsers report 0 for env(). */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  /* 17 tiles plus the drawn tile must fit between the safe areas (QA-01) */
+  --rack-w: clamp(26px, calc((100vw - 40px - var(--safe-l) - var(--safe-r)) / 18.6), 54px);
   --meld-w: clamp(17px, calc(var(--rack-w) * 0.62), 36px);
   --pond-w: clamp(14px, min(2.4vw, 4.4vh), 36px);
   --mini-w: clamp(12px, min(1.8vw, 3.4vh), 26px);
@@ -50,8 +57,7 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 .tile--meld { width: var(--meld-w); box-shadow: 0 2px 0 var(--ivory-edge), 0 2px 3px rgba(0, 0, 0, 0.3); }
 .tile--pond { width: var(--pond-w); box-shadow: 0 1.5px 0 var(--ivory-edge); }
 .tile--mini { width: var(--mini-w); box-shadow: 0 1px 0 var(--ivory-edge); }
-.tile__face { position: absolute; inset: 6% 7% 7%; }
-.tile__face svg { display: block; width: 100%; height: 100%; }
+.tile__face { position: absolute; inset: 6% 7% 7%; background: center / contain no-repeat; }
 .tile--back {
   background:
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0 3px, transparent 3px 7px),
@@ -96,7 +102,7 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
     'me me me'
     'rack rack rack';
   gap: 4px 8px;
-  padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  padding: max(6px, var(--safe-t)) max(10px, var(--safe-r)) max(6px, var(--safe-b)) max(10px, var(--safe-l));
   background:
     radial-gradient(ellipse at 50% 45%, var(--felt-light) 0%, var(--felt) 45%, var(--felt-dark) 100%);
   overflow: hidden;
@@ -109,7 +115,7 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
   background-image: radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
   background-size: 3px 3px;
 }
-.table__menu { position: absolute; top: max(6px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 6px; z-index: 5; }
+.table__menu { position: absolute; top: max(6px, var(--safe-t)); right: max(10px, var(--safe-r)); display: flex; gap: 6px; z-index: 5; }
 
 .opponent { display: flex; gap: 6px; align-items: center; min-width: 0; }
 .opponent--top { grid-area: top; justify-content: center; flex-wrap: wrap; padding-right: 220px; }
@@ -160,6 +166,9 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 .me { grid-area: me; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 40px; }
 .me .actions { margin-left: auto; }
 
+/* the rack sits above the action row so a lifted (selected) tile can still be tapped again */
+.rack { position: relative; z-index: 2; pointer-events: none; }
+.rack .tile { pointer-events: auto; }
 .rack { grid-area: rack; display: flex; justify-content: center; align-items: flex-end; gap: 12px; padding-top: 10px; }
 .rack__tiles { display: flex; gap: 2px; }
 .rack__drawn { padding-left: 4px; }
@@ -167,9 +176,17 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 /* ---------------------------------------------------------------- seat badge, melds, flowers */
 .seat-badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 999px; background: rgba(5, 30, 22, 0.5); border: 1px solid transparent; transition: border-color 200ms, box-shadow 200ms; }
 .seat-badge--active { border-color: var(--gold); box-shadow: 0 0 12px rgba(216, 180, 95, 0.55); }
+/* non-colour turn cue (QA-07): an arrow marker as well as the glow */
+.seat-badge__turn { color: var(--gold); font-size: 12px; margin-left: 2px; }
 .seat-badge__wind { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--ivory); color: var(--ink); font-family: 'Noto Serif TC', 'Songti TC', serif; font-weight: 700; font-size: 17px; }
 .seat-badge__wind--dealer { background: var(--gold); color: #3b2a05; }
-.seat-badge__text { display: grid; line-height: 1.15; }
+.seat-badge__text { display: grid; line-height: 1.15; min-width: 0; }
+/* side opponents live in narrow columns: never overflow them (QA-18) */
+.opponent--left .seat-badge, .opponent--right .seat-badge { max-width: 100%; min-width: 0; }
+.opponent--left .seat-badge__name, .opponent--right .seat-badge__name { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  .opponent--left .seat-badge__level, .opponent--right .seat-badge__level { display: none; }
+}
 .seat-badge__name { font-weight: 600; font-size: 13px; white-space: nowrap; }
 .seat-badge__level { margin-left: 6px; font-size: 10px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
 .seat-badge__meta { display: flex; gap: 6px; align-items: center; font-size: 12px; }
@@ -256,7 +273,7 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
   position: absolute;
   inset: 0;
   overflow: auto;
-  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  padding: max(10px, var(--safe-t)) max(14px, var(--safe-r)) max(10px, var(--safe-b)) max(14px, var(--safe-l));
   background: radial-gradient(ellipse at 50% 30%, var(--felt-light) 0%, var(--felt) 45%, var(--felt-dark) 100%);
 }
 .home { display: grid; place-items: center; }
@@ -267,6 +284,8 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 .home__actions { display: grid; gap: 10px; margin-top: 8px; min-width: min(320px, 80vw); }
 .home__actions .btn { justify-content: center; }
 .home__row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.home__hint { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
+.btn--tip { background: transparent; border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
 .btn--big { min-height: 52px; justify-content: center; flex-direction: column; gap: 2px; font-size: 16px; }
 .btn__sub { font-size: 11px; font-weight: 500; opacity: 0.85; }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }

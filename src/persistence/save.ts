@@ -1,5 +1,5 @@
-// Save files: a versioned JSON snapshot of the MatchState. The storage adapter (Capacitor
-// Preferences on iOS, localStorage on the web) arrives with the game lifecycle in Phase 7.
+// Save files: a versioned JSON snapshot of the MatchState, stored through persistence/storage.ts
+// (Capacitor Preferences on iOS, localStorage on the web) after every move.
 
 import { MATCH_STATE_VERSION, type MatchState } from '../engine/match';
 import { validateRules } from '../rules/validate';

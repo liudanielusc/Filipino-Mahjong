@@ -22,7 +22,13 @@ export function SeatBadge({ match, seat, thinking, level }: { match: MatchState;
   const dealer = h.dealer === seat;
   const active = (h.step === 'turn' && h.turn === seat) || thinking;
   return (
-    <div className={`seat-badge${active ? ' seat-badge--active' : ''}`} aria-label={`${SEAT_NAMES[seat]}, ${windName(wind)} seat${dealer ? ', máno' : ''}`}>
+    <div
+      role="group"
+      className={`seat-badge${active ? ' seat-badge--active' : ''}`}
+      aria-label={`${SEAT_NAMES[seat]}, ${windName(wind)} seat${dealer ? ', máno' : ''}${active ? ', to play' : ''}`}
+      aria-current={active ? 'step' : undefined}
+    >
+      {active && <span className="seat-badge__turn" aria-hidden="true">▶</span>}
       <span className={`seat-badge__wind${dealer ? ' seat-badge__wind--dealer' : ''}`} title={`${windName(wind)} seat`}>
         {windGlyph(wind)}
       </span>
@@ -90,7 +96,7 @@ export function Pond({ match, seat }: { match: MatchState; seat: Seat }) {
   const { kind, isJoker } = useTiles(match);
   const last = match.hand.lastDiscard;
   return (
-    <div className={`pond pond--seat${seat}`} aria-label={`${SEAT_NAMES[seat]} discards`}>
+    <div role="group" className={`pond pond--seat${seat}`} aria-label={seat === 0 ? 'Your discards' : `${SEAT_NAMES[seat]}’s discards`}>
       {match.hand.players[seat]!.discards.map((t) => (
         <Tile key={t} size="pond" kind={kind(t)} joker={isJoker(t)} latest={last?.tile === t && last.seat === seat} />
       ))}

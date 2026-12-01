@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { legalActions } from '../../src/engine/hand';
 import { createRng } from '../../src/engine/rng';
 import { CLASSIC_NO_JOKER, PINOY_STANDARD, PRESETS, VISAYAN } from '../../src/rules/presets';
-import { validateRules } from '../../src/rules/validate';
+import { LONG_GAME_WARNING, validateRules } from '../../src/rules/validate';
 import { customizeRules } from '../../src/rules/merge';
 import { defaultsFor, deleteCustomPreset, findRules, loadCustomPresets, newCustomId, saveCustomPreset } from '../../src/persistence/presets';
 import { type GameSession, clearSession, createSession, deserializeSession, loadSession, saveSession, serializeSession } from '../../src/persistence/session';
@@ -130,6 +130,16 @@ describe('setup fields', () => {
         }
       }
     }
+  });
+
+  it('QA-27: an unwinnable minimum is an error; a long-game minimum is a warning', () => {
+    const minimum = FIELDS.find((f) => f.id === 'scoring.minHandValue')!;
+    const withMin = minimum.set(PINOY_STANDARD, '8');
+    expect(validateRules(withMin).warnings).toContain(LONG_GAME_WARNING);
+    expect(validateRules({ ...withMin, dealer: { ...withMin.dealer, retainOnDraw: false } }).warnings).not.toContain(LONG_GAME_WARNING);
+    expect(validateRules(minimum.set(PINOY_STANDARD, '4')).warnings).not.toContain(LONG_GAME_WARNING); // a plain win is 4 q
+    const capped = { ...withMin, scoring: { ...withMin.scoring, cap: 6 } };
+    expect(validateRules(capped).errors).toContain('The minimum hand is above the payout cap, so no hand could ever win.');
   });
 
   it('switching honors back to flowers clears Visayan-only rules', () => {

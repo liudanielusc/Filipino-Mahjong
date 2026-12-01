@@ -82,7 +82,10 @@ export function buildFacts(
 
 /** Facts for a recorded win in an ended hand. */
 export function factsFromWin(s: HandState, rules: RulesConfig, win: WinRecord): WinFacts {
-  const concealed = s.players[win.seat]!.concealed;
-  const hasTile = concealed.includes(win.winningTile);
-  return buildFacts(s, rules, win.seat, hasTile ? concealed : [...concealed, win.winningTile], win.winningTile, win.method, win.from);
+  const p = s.players[win.seat]!;
+  // The winning tile is added only when this winner does not hold it: a co-winner on the same discard.
+  // A drawn tile already laid down in a set (e.g. a Visayan beauty declared before a self-draw win) is
+  // held in a meld and must not be counted twice (QA-22).
+  const held = p.concealed.includes(win.winningTile) || p.melds.some((m) => m.tiles.includes(win.winningTile));
+  return buildFacts(s, rules, win.seat, held ? p.concealed : [...p.concealed, win.winningTile], win.winningTile, win.method, win.from);
 }

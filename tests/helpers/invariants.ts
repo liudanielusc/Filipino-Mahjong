@@ -4,6 +4,7 @@ import { ctxFor, effectiveSize, handInput, seatsToAct } from '../../src/engine/h
 import type { MatchState } from '../../src/engine/match';
 import { liveTiles } from '../../src/engine/wall';
 import { buildTileSet } from '../../src/rules/tileset';
+import { handOwnValue } from '../../src/scoring/minimum';
 
 /**
  * Independent check of every winning reading: its tiles must be exactly the winner's concealed
@@ -15,12 +16,23 @@ export function checkWinReadings(m: MatchState): void {
   if (s.result?.kind !== 'win') return;
   for (const w of s.result.wins) {
     const ctx = ctxFor(m.rules);
-    const input = handInput(s, ctx, w.seat, null, w.method === 'selfDraw' || w.method === 'bisaklat' ? 'self' : 'discard');
-    const naturals = [...input.naturals];
-    if (s.result.wins.length > 1 && w !== s.result.wins[0]) naturals.push(ctx.tiles.kindOf[w.winningTile]!);
-    const want = new Map<number, number>();
-    naturals.forEach((k) => want.set(k, (want.get(k) ?? 0) + 1));
+    const context = w.method === 'selfDraw' || w.method === 'bisaklat' ? 'self' : 'discard';
+    // A co-winner on the same discard does not hold the physical tile: add it, wild if it is a joker
+    // that is wild in this context (a discarded joker under joker.discard 'allowed').
+    const coWinner = s.result.wins.length > 1 && w !== s.result.wins[0];
+    const input = handInput(s, ctx, w.seat, coWinner ? w.winningTile : null, context);
     for (const r of w.readings) {
+      // With joker.allowInSietePares off, jokers count as their own tile in a siete pares reading.
+      const jokersAsNaturals = r.shape === 'sietePares' && !m.rules.joker.allowInSietePares;
+      const naturals = [...input.naturals];
+      let wantJokers = input.jokers;
+      if (jokersAsNaturals && wantJokers > 0) {
+        const held = coWinner ? [...s.players[w.seat]!.concealed, w.winningTile] : s.players[w.seat]!.concealed;
+        held.filter((t) => s.jokerIds.includes(t)).forEach((t) => naturals.push(ctx.tiles.kindOf[t]!));
+        wantJokers = 0;
+      }
+      const want = new Map<number, number>();
+      naturals.forEach((k) => want.set(k, (want.get(k) ?? 0) + 1));
       const got = new Map<number, number>();
       let jokers = 0;
       const add = (k: number | null, isJoker: boolean) => {
@@ -42,8 +54,8 @@ export function checkWinReadings(m: MatchState): void {
       const shapeOk =
         r.shape === 'standard' ? r.sets.length + r.exposed.length === 5 && r.pairs.length === 1 : r.pairs.length === 7 && r.sets.length + r.exposed.length === 1;
       if (!shapeOk) throw new Error(`bad ${r.shape} shape`);
-      if (jokers !== input.jokers) throw new Error(`reading uses ${jokers} jokers, hand has ${input.jokers}`);
-      for (const [k, n] of [...want, ...got]) {
+      if (jokers !== wantJokers) throw new Error(`reading uses ${jokers} jokers, hand has ${wantJokers}`);
+      for (const [k] of [...want, ...got]) {
         if ((want.get(k) ?? 0) !== (got.get(k) ?? 0)) throw new Error(`reading and hand disagree on kind ${k}`);
       }
     }
@@ -57,11 +69,12 @@ export function checkSettlement(m: MatchState): void {
   if (last.scores.length !== last.result.wins.length) throw new Error('a win was not scored');
   for (const sc of last.scores) {
     if (sc.handValue <= 0) throw new Error('a win scored nothing');
-    if (m.rules.scoring.minHandValue > 0 && sc.handValue + sc.flatValue < m.rules.scoring.minHandValue) throw new Error('a win below the minimum was allowed');
+    if (m.rules.scoring.minHandValue > 0 && handOwnValue(sc, m.rules) < m.rules.scoring.minHandValue) throw new Error('a win below the minimum was allowed');
     if (m.rules.scoring.cap !== null && sc.handValue > m.rules.scoring.cap) throw new Error('the cap was exceeded');
     const paid = last.payments.filter((p) => p.reason === 'win' && p.to === sc.seat);
     if (paid.length !== 3 || paid.some((p) => p.from === sc.seat || p.amount <= 0)) throw new Error('a winner was not paid by all three others');
-    if (sc.from !== undefined && m.rules.dealer.bonus === 0) {
+    // a máno bonus or streak bonus is paid by the máno on top of their share, so the máno may pay more
+    if (sc.from !== undefined && m.rules.dealer.bonus === 0 && m.rules.dealer.streakBonus === 0) {
       const disc = paid.find((p) => p.from === sc.from)!.amount;
       if (paid.some((p) => p.amount > disc)) throw new Error('someone paid more than the discarder');
     }
@@ -94,7 +107,11 @@ export function checkMatchInvariants(m: MatchState): void {
     if (p.concealed.some(isFlower) || p.melds.some((x) => x.tiles.some(isFlower))) fail(`seat ${seat} holds a flower in play`);
     if (!p.flowers.every(isFlower)) fail(`seat ${seat} has a non-flower among flowers`);
     // (a joker may only be discarded under 'forbidden' when the hand held nothing else; that is checked in hand.test.ts)
-    if (!rules.joker.allowInClaims && !rules.joker.allowInSecretKang && p.melds.some((x) => x.tiles.some((t) => s.jokerIds.includes(t)))) {
+    // A joker may sit in a meld only if the rules let jokers help a claim or a secret, or if it was
+    // claimed as a discard under joker.discard 'allowed' (it then counts as its own tile).
+    const jokerOk = (x: (typeof p.melds)[number], t: number) =>
+      rules.joker.allowInClaims || rules.joker.allowInSecretKang || (rules.joker.discard === 'allowed' && x.claimedTile === t);
+    if (p.melds.some((x) => x.tiles.some((t) => s.jokerIds.includes(t) && !jokerOk(x, t)))) {
       fail(`seat ${seat} has a joker in an exposed meld`);
     }
     const size = effectiveSize(p);

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { kindInfo, type Kind } from '../../rules/catalog';
-import { tileSvg } from './tileArt';
+import { tileFaceUrl } from './tileArt';
 
 export type TileSize = 'rack' | 'meld' | 'pond' | 'mini';
 
@@ -33,7 +33,7 @@ export const Tile = memo(function Tile({ kind, size = 'rack', joker, selected, h
   ]
     .filter(Boolean)
     .join(' ');
-  const face = kind === undefined ? null : <span className="tile__face" dangerouslySetInnerHTML={{ __html: tileSvg(kind) }} />;
+  const face = kind === undefined ? null : <span className="tile__face" aria-hidden="true" style={{ backgroundImage: tileFaceUrl(kind) }} />;
   const badge = joker ? <span className="tile__badge" aria-hidden="true">J</span> : null;
   if (onClick) {
     return (

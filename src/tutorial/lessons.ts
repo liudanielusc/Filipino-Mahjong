@@ -220,7 +220,7 @@ export const LESSONS: Lesson[] = [
     id: 'progression',
     title: 'How long a game lasts',
     body: [
-      'A round ends when every player has been máno once. The default game is one round (East); you can choose two or four rounds, a set number of hands, or jai alai: the first player to collect a number of win markers takes the pot.',
+      'A round ends when every player has been máno once. The default game is one round (East); you can choose two or four rounds, a set number of hands, or jai alai: the first player to collect a number of win markers takes the bonus.',
       'Every table plays a little differently, so the setup screen lets you change almost every rule.',
     ],
   },

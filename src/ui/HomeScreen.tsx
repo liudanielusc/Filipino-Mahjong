@@ -9,9 +9,11 @@ interface Props {
   onTutorial: () => void;
   onStats: () => void;
   onRules: () => void;
+  /** No saved game and no hands played yet: point new players at the tutorial (QA-15). */
+  firstVisit?: boolean;
 }
 
-export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onStats, onRules }: Props) {
+export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onStats, onRules, firstVisit = false }: Props) {
   return (
     <div className="screen home">
       <div className="home__card">
@@ -32,10 +34,11 @@ export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onStats, 
           )}
           <button className={`btn btn--big${saved ? '' : ' btn--primary'}`} onClick={onNewGame}>New game</button>
           <div className="home__row">
-            <button className="btn btn--ghost" onClick={onTutorial}>How to play</button>
+            <button className={`btn ${firstVisit ? 'btn--tip' : 'btn--ghost'}`} onClick={onTutorial}>How to play</button>
             <button className="btn btn--ghost" onClick={onStats}>Statistics</button>
             <button className="btn btn--ghost" onClick={onRules}>Rules</button>
           </div>
+          {firstVisit && <p className="home__hint">New to Filipino mahjong? Start with How to play: a short guided hand.</p>}
         </div>
       </div>
     </div>

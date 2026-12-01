@@ -1,9 +1,14 @@
 name: CI
 
+# Runs on pushes to main and on pull requests, but not for documentation-only changes.
+# Minutes are limited: one Linux job verifies everything except the browser journeys, which run
+# in a second job only when the first passes. Native iOS compile is in ios-simulator.yml (manual).
 on:
   push:
     branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**', 'qa-artifacts/**', 'LICENSE']
   pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'qa-artifacts/**', 'LICENSE']
   workflow_dispatch:
 
 permissions:
@@ -15,9 +20,9 @@ concurrency:
 
 jobs:
   verify:
-    name: Typecheck, tests, build, iOS config
+    name: Lint, typecheck, unit + simulation tests, build, iOS config
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -28,9 +33,11 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      - name: Lint
+        run: npm run lint
       - name: TypeScript
         run: npm run typecheck
-      - name: Tests
+      - name: Unit, integration, oracle and simulation tests
         run: npx vitest run
       - name: Production build
         run: npx vite build
@@ -38,3 +45,30 @@ jobs:
         run: npx cap sync ios
       - name: iOS configuration gate
         run: node scripts/check-mobile-config.mjs
+
+  e2e:
+    name: End-to-end journeys (Chromium, iPhone viewports)
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Journeys, layout and accessibility
+        run: npx playwright test
+      - name: Report on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

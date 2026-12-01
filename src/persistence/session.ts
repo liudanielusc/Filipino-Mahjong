@@ -8,6 +8,7 @@ import { type RngState, createRng } from '../engine/rng';
 import type { RulesConfig } from '../rules/schema';
 import { SaveError, deserializeMatch, serializeMatch } from './save';
 import { type KeyValueStore, STORAGE_KEYS } from './storage';
+import { checkMatchIntegrity } from './integrity';
 
 export type Speed = 'slow' | 'normal' | 'fast';
 export type Levels = [Difficulty, Difficulty, Difficulty, Difficulty];
@@ -18,6 +19,8 @@ export interface GameSession {
   speed: Speed;
   aiRng: RngState;
   startedAt: string;
+  /** E2E scenario sessions: never saved and never counted in statistics. */
+  scripted?: boolean;
 }
 
 export const SESSION_FORMAT = 'pinoy-mahjong-session';
@@ -42,6 +45,7 @@ export function deserializeSession(json: string): GameSession {
   if (raw.format !== SESSION_FORMAT) throw new SaveError('This is not a Pinoy Mahjong game.');
   if (typeof raw.version !== 'number' || raw.version > SESSION_VERSION) throw new SaveError('This game was saved by a newer version of the app.');
   const match = deserializeMatch(JSON.stringify(raw.match));
+  checkMatchIntegrity(match);
   const levels = raw.levels as Levels;
   const levelOk = (l: unknown) => l === 'easy' || l === 'medium' || l === 'hard';
   if (!Array.isArray(levels) || levels.length !== 4 || !levels.every(levelOk)) throw new SaveError('The saved AI levels are invalid.');

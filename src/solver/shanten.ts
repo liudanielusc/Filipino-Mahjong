@@ -17,67 +17,83 @@ interface Block {
 }
 
 const suitMemo = new Map<string, Block[]>();
+const MEMO_LIMIT = 200_000;
 
-/** All Pareto-useful (m, t, p) for one suit's 9 counts (or the 7 honors, which cannot chow). */
+const dominated = (a: Block, all: Block[]) =>
+  all.some((b) => b !== a && b.p === a.p && b.m >= a.m && b.t >= a.t && (b.m > a.m || b.t > a.t));
+
+/**
+ * All Pareto-useful (m, t, p) for one suit's 9 counts (or the 7 honors, which cannot chow).
+ *
+ * The search runs left to right; every tile before index i is already used, so the result for
+ * the remaining counts from i depends only on those counts and is memoized as a suffix (QA perf:
+ * the plain search was exponential for a suit holding 10+ of a 17-tile hand, up to ~200 ms on a
+ * desktop for one AI decision). Dropping dominated suffix blocks keeps exactly the same final set,
+ * since any total built from a dominated block is dominated by the same total built from its dominator.
+ */
 function suitBlocks(counts: number[], honors: boolean): Block[] {
-  const key = (honors ? 'h' : 's') + counts.join('');
+  return blocksFrom([...counts], 0, honors);
+}
+
+function blocksFrom(c: number[], start: number, honors: boolean): Block[] {
+  const n = c.length;
+  let i = start;
+  while (i < n && c[i] === 0) i++;
+  if (i >= n) return [{ m: 0, t: 0, p: 0 }];
+  const key = `${honors ? 'h' : 's'}${i}:${c.slice(i).join('')}`;
   const hit = suitMemo.get(key);
   if (hit) return hit;
+
   const found = new Map<string, Block>();
-  const c = [...counts];
-  const n = c.length;
-
-  const walk = (i: number, m: number, t: number, p: number) => {
-    while (i < n && c[i] === 0) i++;
-    if (i >= n) {
-      const k = `${m},${t},${p}`;
-      if (!found.has(k)) found.set(k, { m, t, p });
-      return;
+  const add = (dm: number, dt: number, dp: number) => {
+    for (const b of blocksFrom(c, i, honors)) {
+      if (b.p + dp > 1) continue;
+      const r = { m: b.m + dm, t: b.t + dt, p: b.p + dp };
+      const k = `${r.m},${r.t},${r.p}`;
+      if (!found.has(k)) found.set(k, r);
     }
-    // pung
-    if (c[i]! >= 3) {
-      c[i]! -= 3;
-      walk(i, m + 1, t, p);
-      c[i]! += 3;
-    }
-    // chow
-    if (!honors && i + 2 < n && c[i + 1]! > 0 && c[i + 2]! > 0) {
-      c[i]!--; c[i + 1]!--; c[i + 2]!--;
-      walk(i, m + 1, t, p);
-      c[i]!++; c[i + 1]!++; c[i + 2]!++;
-    }
-    // pair: as the eye, or as a partial
-    if (c[i]! >= 2) {
-      c[i]! -= 2;
-      if (p === 0) walk(i, m, t, 1);
-      walk(i, m, t + 1, p);
-      c[i]! += 2;
-    }
-    if (!honors) {
-      // two-sided / edge partial (i, i+1)
-      if (i + 1 < n && c[i + 1]! > 0) {
-        c[i]!--; c[i + 1]!--;
-        walk(i, m, t + 1, p);
-        c[i]!++; c[i + 1]!++;
-      }
-      // closed partial (i, i+2)
-      if (i + 2 < n && c[i + 2]! > 0) {
-        c[i]!--; c[i + 2]!--;
-        walk(i, m, t + 1, p);
-        c[i]!++; c[i + 2]!++;
-      }
-    }
-    // leave tile i isolated
-    c[i]!--;
-    walk(i, m, t, p);
-    c[i]!++;
   };
-  walk(0, 0, 0, 0);
+  // pung
+  if (c[i]! >= 3) {
+    c[i]! -= 3;
+    add(1, 0, 0);
+    c[i]! += 3;
+  }
+  // chow
+  if (!honors && i + 2 < n && c[i + 1]! > 0 && c[i + 2]! > 0) {
+    c[i]!--; c[i + 1]!--; c[i + 2]!--;
+    add(1, 0, 0);
+    c[i]!++; c[i + 1]!++; c[i + 2]!++;
+  }
+  // pair: as the eye, or as a partial
+  if (c[i]! >= 2) {
+    c[i]! -= 2;
+    add(0, 0, 1);
+    add(0, 1, 0);
+    c[i]! += 2;
+  }
+  if (!honors) {
+    // two-sided / edge partial (i, i+1)
+    if (i + 1 < n && c[i + 1]! > 0) {
+      c[i]!--; c[i + 1]!--;
+      add(0, 1, 0);
+      c[i]!++; c[i + 1]!++;
+    }
+    // closed partial (i, i+2)
+    if (i + 2 < n && c[i + 2]! > 0) {
+      c[i]!--; c[i + 2]!--;
+      add(0, 1, 0);
+      c[i]!++; c[i + 2]!++;
+    }
+  }
+  // leave tile i isolated
+  c[i]!--;
+  add(0, 0, 0);
+  c[i]!++;
 
-  // keep only blocks not dominated by another with the same p
   const all = [...found.values()];
-  const kept = all.filter((a) => !all.some((b) => b !== a && b.p === a.p && b.m >= a.m && b.t >= a.t && (b.m > a.m || b.t > a.t)));
-  if (suitMemo.size > 200_000) suitMemo.clear();
+  const kept = all.filter((a) => !dominated(a, all));
+  if (suitMemo.size > MEMO_LIMIT) suitMemo.clear();
   suitMemo.set(key, kept);
   return kept;
 }

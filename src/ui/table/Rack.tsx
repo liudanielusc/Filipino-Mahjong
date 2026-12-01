@@ -6,6 +6,7 @@ import type { MatchState } from '../../engine/match';
 import type { TileId } from '../../rules/tileset';
 import { Tile } from '../tiles/Tile';
 import { kindName } from '../format';
+import { sortHandTiles } from './sortHand';
 import { useTiles } from './pieces';
 import { HUMAN } from '../game/useGame';
 
@@ -28,9 +29,7 @@ export function Rack({ match, legal, selected, onSelect, onDiscard, highlight }:
   const discardable = new Set(legal.flatMap((a) => (a.type === 'discard' ? [a.tile] : [])));
   const myTurn = discardable.size > 0;
 
-  const sorted = p.concealed
-    .filter((t) => t !== drawn)
-    .sort((a, b) => Number(isJoker(b)) - Number(isJoker(a)) || kind(a) - kind(b) || a - b);
+  const sorted = sortHandTiles(p.concealed.filter((t) => t !== drawn), kind, isJoker);
 
   const tap = (t: TileId) => {
     if (!myTurn) {

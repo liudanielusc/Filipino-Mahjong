@@ -73,7 +73,7 @@ export const FIELDS: Field[] = [
     },
   }),
   select('match.hands', 'Game length', 'Hands', [4, 8, 12, 16].map((n) => ({ value: String(n), label: `${n} hands` })), true, { visible: (r) => r.match.length === 'hands' }),
-  bool('jaiAlai.sidePot', 'Game length', 'Jai alai side pot', { visible: (r) => r.match.length !== 'jaiAlai', help: 'Markers for every win; first to the target collects the pot.' }),
+  bool('jaiAlai.sidePot', 'Game length', 'Jai alai bonus', { visible: (r) => r.match.length !== 'jaiAlai', help: 'Markers for every win; the first player to the target scores a bonus.' }),
   select('jaiAlai.target', 'Game length', 'Jai alai target', [3, 5, 7].map((n) => ({ value: String(n), label: `${n} markers` })), true, {
     visible: (r) => r.match.length === 'jaiAlai' || r.jaiAlai.sidePot,
   }),

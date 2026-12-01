@@ -62,7 +62,7 @@ export function describeRules(rules: RulesConfig): RuleSection[] {
     items: [
       'Hold 16 tiles and win with 17: five báhay (chow, pung or kang) plus an eye (pair). The máno starts with 17.',
       sp.enabled ? `Siete pares: seven pairs plus one ${sp.setType === 'pung' ? 'pung' : 'báhay (chow or pung)'}.${sp.quadAsTwoPairs === 'concealedUndeclared' ? ' Four of a kind held concealed counts as two pairs.' : ''}` : 'Siete pares is not played.',
-      rules.scoring.minHandValue > 0 ? `A win must be worth at least ${u(rules.scoring.minHandValue)}.` : 'There is no minimum hand.',
+      rules.scoring.minHandValue > 0 ? `A win must be worth at least ${u(rules.scoring.minHandValue)}, not counting the máno bonus.` : 'There is no minimum hand.',
       ...(rules.visayan.beauty ? ['Beauty: one of each dragon, declared on your first turn.'] : []),
       ...(rules.visayan.news ? ['NEWS: one of each wind, declared on your first turn (takes a gift tile).'] : []),
     ],
@@ -134,7 +134,7 @@ export function describeRules(rules: RulesConfig): RuleSection[] {
       d.rotation === 'counterclockwise' ? 'Otherwise the deal passes to the right.' : 'Otherwise the winner deals next.',
       d.retainOnDraw ? 'After a draw the máno keeps the deal.' : 'After a draw the deal passes on.',
       `Game length: ${len}.`,
-      ...(rules.jaiAlai.sidePot && rules.match.length !== 'jaiAlai' ? [`Jai alai side pot: first to ${rules.jaiAlai.target} markers collects ${u(rules.jaiAlai.potValue)} from each player.`] : []),
+      ...(rules.jaiAlai.sidePot && rules.match.length !== 'jaiAlai' ? [`Jai alai bonus: the first player to ${rules.jaiAlai.target} markers scores ${u(rules.jaiAlai.potValue)} from each player.`] : []),
     ],
   });
   return sections;

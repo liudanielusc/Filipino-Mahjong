@@ -103,6 +103,21 @@ function faceFor(k: Kind): string {
     `<path d="M8 72 Q30 64 52 72" stroke="${c}" stroke-width="1.6" fill="none" opacity=".6"/>`;
 }
 
+const urlCache = new Map<Kind, string>();
+
+/**
+ * The face as a CSS `url(data:…)` for background-image. Faces are images, not DOM text, so the
+ * glyphs never compete with the tile's spoken name and no markup is injected into the page.
+ */
+export function tileFaceUrl(k: Kind): string {
+  let u = urlCache.get(k);
+  if (!u) {
+    u = `url("data:image/svg+xml,${encodeURIComponent(tileSvg(k))}")`;
+    urlCache.set(k, u);
+  }
+  return u;
+}
+
 const cache = new Map<Kind, string>();
 
 /** Inner SVG markup for a tile face (static and generated here, so safe to inject). */

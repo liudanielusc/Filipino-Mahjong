@@ -1,7 +1,7 @@
 // The main table: opponents left/top/right, four discard ponds around the centre dial, and the
 // human's melds, flowers, actions and rack along the bottom.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Action } from '../../engine/hand';
 import type { TileId } from '../../rules/tileset';
 import { type GameApi, HUMAN } from '../game/useGame';
@@ -14,18 +14,15 @@ import { play } from '../feedback/sound';
 
 const LEVEL_LABEL: Record<Difficulty, string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 
-export function Table({ game, levels, sound, onMenu }: { game: GameApi; levels: readonly Difficulty[]; sound: boolean; onMenu: (what: 'rules' | 'jokers' | 'new' | 'home') => void }) {
+export function Table({ game, levels, sound, onToggleSound, onMenu }: { game: GameApi; levels: readonly Difficulty[]; sound: boolean; onToggleSound: () => void; onMenu: (what: 'rules' | 'jokers' | 'new' | 'home') => void }) {
   const { match, legal, thinking, act, error } = game;
   const announcement = useFeedback(match, sound);
-  const [selected, setSelected] = useState<TileId | null>(null);
+  const [picked, setSelected] = useState<TileId | null>(null);
   const [preview, setPreview] = useState<TileId[]>([]);
   const { kind, isJoker } = useTiles(match);
   const h = match.hand;
-
-  // clear selection when the hand moves on
-  useEffect(() => {
-    if (selected !== null && !h.players[HUMAN]!.concealed.includes(selected)) setSelected(null);
-  }, [h, selected]);
+  // a selection only counts while the tile is still in the hand (derived, not cleared by an effect)
+  const selected = picked !== null && h.players[HUMAN]!.concealed.includes(picked) ? picked : null;
 
   // during a claim, light up the tiles that match the discard (or the hovered chow)
   const highlight = useMemo(() => {
@@ -45,6 +42,9 @@ export function Table({ game, levels, sound, onMenu }: { game: GameApi; levels: 
     <div className="table">
       <header className="table__menu">
         <button className="btn btn--ghost btn--small" onClick={() => onMenu('home')} title="Your game is saved">Menu</button>
+        <button className="btn btn--ghost btn--small" onClick={onToggleSound} aria-pressed={sound} aria-label={sound ? 'Sound on' : 'Sound off'}>
+          {sound ? 'Sound on' : 'Sound off'}
+        </button>
         <button className="btn btn--ghost btn--small" onClick={() => onMenu('rules')}>Rules</button>
         {match.rules.joker.enabled && <button className="btn btn--ghost btn--small" onClick={() => onMenu('jokers')}>Jokers</button>}
         <button className="btn btn--ghost btn--small" onClick={() => onMenu('new')}>New game</button>
