@@ -71,3 +71,22 @@ test('cold start, game start, tap latency, long tasks and memory over a long ses
   expect(tapMs).toBeLessThan(150);
   expect(heapEnd).toBeLessThan(heapStart + 40); // no runaway growth over a long session
 });
+
+// Boot measured without Playwright's selector engine (which itself shows up as a long task in the test above).
+test('the app boots without long tasks', async ({ page }, info) => {
+  test.skip(!['iphone-14', 'desktop'].includes(info.project.name), 'measured on iPhone 14 viewport and desktop');
+  await page.addInitScript(() => {
+    const w = window as unknown as { __lt: number[] };
+    w.__lt = [];
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => w.__lt.push(Math.round(e.duration)))).observe({ type: 'longtask', buffered: true });
+  });
+  await page.goto('/');
+  await page.waitForTimeout(1500);
+  const longTasks = await page.evaluate(() => (window as unknown as { __lt: number[] }).__lt);
+  const fcp = await page.evaluate(() => Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1));
+  mkdirSync('qa-artifacts', { recursive: true });
+  writeFileSync(`qa-artifacts/perf-boot-${info.project.name}.json`, JSON.stringify({ longTasks, firstContentfulPaintMs: fcp }, null, 2));
+  expect(longTasks.filter((d) => d > 100)).toEqual([]);
+  expect(fcp).toBeGreaterThan(0);
+  expect(fcp).toBeLessThan(1500);
+});
