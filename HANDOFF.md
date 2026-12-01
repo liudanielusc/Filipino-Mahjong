@@ -28,7 +28,16 @@ owner's decisions.
 | c9d7494 | E2E green on 5 viewports; tap, a11y and clipping fixes |
 | 2a7d1fa | CI/release workflows, large-simulation harness, gambling-neutral wording |
 | 3cedc22 | CAPACITOR_DEBUG release-blocker fix, store listing and privacy policy drafts |
-| (latest) | CSP, first-launch tutorial hint, performance spec, simulation results, readiness docs |
+| 378b5de | QA-22 scoring crash fix (Visayan beauty + self-draw) |
+| ac2f6ea | Win cross-check, rule-combination sims, fast shanten (QA-23), rules matrix |
+| 39efd20 | CSP, first-launch hint, native-only haptics, perf spec |
+| 07896a0 | Version 1.0.0, branded launch image, third-party notices |
+| e1b3caf, 73a7bbb | Minimum hand ignores the máno bonus (QA-25), combo replay tooling |
+| 1ce344f | App Store materials: gambling audit, export compliance, screenshots, support page |
+| 92d1de3 | Distinct AI levels (QA-11), per-level latency report |
+| 2a030d7 | Validator: unwinnable or long-game minimums (QA-27); release-candidate sim script |
+| 7c5437d … 98c28a5 | Boot perf test, certification docs, J22, E2E code dropped from release (QA-28) — **final code** |
+| later | Documentation only (final results) |
 
 `git log --oneline main..qa/launch-readiness` shows the exact list.
 

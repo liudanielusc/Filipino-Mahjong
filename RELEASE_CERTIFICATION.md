@@ -9,7 +9,7 @@ viewports; they are not native results.
 
 **CONDITIONAL GO: ready for TestFlight acceptance testing once the external steps in section 12 are done.**
 
-- **Zero open P0/P1 defects.** 27 issues were found; every P0 and P1 is fixed, with a regression test.
+- **Zero open P0/P1 defects.** 28 issues were found; every P0 and P1 is fixed, with a regression test.
 - **Zero known scoring crashes, illegal game states or tile-conservation violations** across 44,000 simulated
   matches:
   - 33,000 on the shipped presets;
@@ -35,7 +35,7 @@ None of these can be completed from this machine without the owner.
 | Item | Value |
 |---|---|
 | Repository / branch | `github.com/liudanielusc/Filipino-Mahjong`, `qa/launch-readiness`, based on `main` @ 893555d; fast-forwards onto `main` |
-| Final commit | see `git log -1` (recorded in QA_PROGRESS.md at sign-off) |
+| Final code commit | `98c28a5` (later commits are documentation only); merged into `main` by PR #1 |
 | Release-candidate tag | `v1.0.0-rc.1` (local, annotated; does **not** trigger any workflow) |
 | App version / build | 1.0.0 / set by the release tag, `ios-v1.0.0-<build>` |
 | Bundle ID | `io.github.liudanielusc.pinoymahjong` (permanent after the first upload) |
@@ -50,7 +50,7 @@ None of these can be completed from this machine without the owner.
 | P0 | 1 (QA-22 scoring crash, Visayan) | 1 | 0 |
 | P1 | 7 (QA-01 safe-area rack, 02 save integrity, 03 no error boundary, 04 raw engine error, 16 lifted tile covered, 20 release-config blocker, 25 endless match under a house rule) | 7 | 0 |
 | P2 | 15 | 14 | 1: QA-12 Dynamic Type (documented, post-launch) |
-| P3 | 3 | 2 | 1: QA-14 per-game history (feature, post-launch) |
+| P3 | 4 | 3 | 1: QA-14 per-game history (feature, post-launch) |
 | Test harness only | 1 (QA-26) | 1 | 0 |
 
 Every fixed defect is guarded by a regression test or an automated gate (lint, audit, config gate, CI). Defects found this
@@ -88,9 +88,16 @@ Every run checks invariants after every action:
 | Engine errors / invariant violations / deadlocks / illegal AI actions | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
 | Win methods seen | discard, self-draw, bisaklat, robbed sagása | same | same, plus Beauty/NEWS instants |
 
-**Rule combinations:** 2,000 matches over 400 random valid house-rule sets. These mix bots and all AI levels and
-include multiple winners, jokers in claims, discarded jokers, minimums, caps, máno bonuses and every length. Final
-result: see QA_PROGRESS.md "sign-off". The two earlier runs found QA-25 and QA-27; both are fixed and replay clean.
+**Rule combinations:** 2,000 matches over 400 random valid house-rule sets, mixing bots and all AI levels.
+They include multiple winners, jokers in claims, discarded jokers, minimums, caps, máno bonuses and every length.
+
+- **Final run:** 1,999 of 1,999 completed and 0 failures; 15,208 offered wins cross-checked; 49 hands with two
+  winners.
+- **One game excused:** combo-77-3, under a ruleset the setup screen now warns about. 446 of its 451 hands were
+  draws (QA-27).
+- **When a game is excused:** only when the ruleset carries the warning, more than 100 hands completed with
+  invariants checked after every action, and at least 90% were draws. Any other non-termination still fails.
+- **Earlier runs:** they found QA-25 and QA-27; both are fixed and replay clean.
 
 **Reproduction tooling:** every failure can be replayed deterministically.
 - `LARGE_SIM` / `SIM_VARIANT` / `SIM_GAMES` replay a preset run; seeds are per game.
@@ -100,19 +107,20 @@ result: see QA_PROGRESS.md "sign-off". The two earlier runs found QA-25 and QA-2
 
 | Gate | Command | Result |
 |---|---|---|
-| Lint | `npm run lint` | see QA_PROGRESS.md sign-off |
-| Type check | `npx tsc --noEmit` | ″ |
-| Unit, integration, regression, default-size simulations | `npx vitest run` | ″ |
-| E2E (5 viewports: iPhone SE, 14, 15 Pro, 15 Pro Max, desktop) | `npx playwright test` | ″ |
-| Production build | `npx vite build` | ″ |
-| iOS sync + configuration gate | `npx cap sync ios && node scripts/check-mobile-config.mjs` | ″ |
-| Dependency audit | `npm audit` | ″ |
+| Lint | `npm run lint` | ✅ pass (local and CI) |
+| Type check | `npx tsc --noEmit` | ✅ pass |
+| Unit, integration, regression, default-size simulations | `npx vitest run` | ✅ 235 passed, 1 skipped by design (CI run 46557159338) |
+| E2E (5 viewports: iPhone SE, 14, 15 Pro, 15 Pro Max, desktop) | `npx playwright test` | ✅ 91 passed, 19 skipped by design, 0 failed (CI) |
+| Production build | `npx vite build` | ✅ 275 kB JS (91 kB gzip); no E2E code in release (QA-28) |
+| iOS sync + configuration gate | `npx cap sync ios && node scripts/check-mobile-config.mjs` | ✅ pass (CI) |
+| Dependency audit | `npm audit` | ✅ 0 vulnerabilities |
 
 The E2E suite covers:
-- 21 journeys: first launch with the tutorial hint, tutorial, statistics and rules; scripted self-draw, discard,
+- 22 journeys: first launch with the tutorial hint, tutorial, statistics and rules; scripted self-draw, discard,
   AI and drawn-hand outcomes; chow, pung, kang, secret and joker play; illegal-move prevention; result
   explanations; full matches start to finish; pause, resume and reload; rule and difficulty changes; settings
-  persistence; offline play with zero network requests and zero console errors; corrupted-storage recovery;
+  persistence; offline play with zero network requests and zero console errors; corrupted-storage recovery; the long-game warning, and
+  leaving or restarting a match;
 - layout on each viewport with simulated safe areas: tiles inside the insets, no overflow or scroll, touch
   targets, and the lifted-tile hit target;
 - an axe accessibility scan of 5 screens, with no serious or critical findings;
@@ -329,9 +337,46 @@ Use at least one notched or Dynamic Island iPhone; an iPhone SE-size screen too 
 - [ ] Rules matches the table you chose, including house-rule changes.
 - [ ] Setup with a minimum hand above 1 unit shows the long-game warning; a minimum above the cap disables Start.
 
-**Stability**
+**Rulesets × AI levels (one short game each; set Length to "A set number of hands", 4 hands)**
+
+| | Easy | Medium | Hard |
+|---|---|---|---|
+| Pinoy Standard (joker) | [ ] | [ ] | [ ] |
+| Classic (no joker) | [ ] | [ ] | [ ] |
+| Visayan | [ ] | [ ] | [ ] |
+
+- [ ] Visayan: a Beauty (one of each dragon) or NEWS (one of each wind) on your first turn pays at once. If
+  neither comes up after a few deals, note it; the simulations cover it (QA-22).
+- [ ] Scoring: on one result screen per ruleset, add up the listed ambitions and check the payments: the discarder
+  pays double on tódas, and everyone pays double on búnot.
+
+**Interruptions**
+- [ ] During an AI turn: a phone call or Siri, Control Center, a notification banner, locking the screen. On
+  return, play continues and nothing is skipped.
+- [ ] Low Power Mode on: play is still smooth.
+
+**Extended play**
+- [ ] One full default game (one round) without leaving the app, then New game twice in a row; no slowdown.
 - [ ] Battery and heat are reasonable over 20 minutes; no crash. If a crash happens, TestFlight sends crash reports
   to App Store Connect.
+
+**Rules validation by experienced Filipino Mahjong players (at least two, ideally one Visayan player)**
+- [ ] Play Pinoy Standard and Classic and confirm:
+  - claims and claim priority;
+  - flowers and replacements;
+  - the joker reveal and its limits;
+  - kang, secret and sagása payouts;
+  - tódas/búnot payments;
+  - máno rotation.
+- [ ] Play Visayan and confirm honors in play, Beauty/NEWS timing and payouts, and that thirteen flowers is off.
+- [ ] Give an answer on each open question in RULES_VERIFICATION.md:
+  - U1: Beauty from the left player's discard;
+  - U2: the Visayan joker on honors;
+  - U3: the "international" value;
+  - U4: default length;
+  - U5: quick-win amount.
+- [ ] Note any table rule they expect that the setup screen cannot express. These are post-launch candidates,
+  not 1.0 blockers, unless a default is wrong.
 
 ## 14. Submitting the approved build (owner, after acceptance)
 

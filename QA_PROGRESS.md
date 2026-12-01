@@ -66,15 +66,20 @@ Rule combinations (400 rulesets × 5 games): see sign-off.
 
 ## Sign-off (final certification run)
 
-In progress at the time of the first push (30 November 2026):
+Final code: `98c28a5` on `qa/launch-readiness`. Later commits change documentation only.
 
-| Gate | Result |
-|---|---|
-| `npm run lint` + `npx tsc --noEmit` | ✅ pass |
-| `npx vitest run` | ✅ 24 files, 235 passed, 1 skipped by design (`large.test.ts` runs only with LARGE_SIM) |
-| `npm audit` (all) / `--omit=dev` | ✅ 0 / 0 vulnerabilities |
-| `npx playwright test` (5 viewports) | ⏳ running; 85 passed and 0 failed at push time |
-| Rule combinations, 400 × 5 (final code) | ⏳ running |
-| Release-candidate simulations | ✅ all clean (table above) |
+| Gate | Where | Result |
+|---|---|---|
+| Lint, type check | local and GitHub CI | ✅ pass |
+| `npx vitest run` | GitHub CI run 46557159338 (and locally) | ✅ 24 files, 235 passed, 1 skipped by design (`large.test.ts` needs LARGE_SIM) |
+| Production build, `cap sync ios`, config gate | GitHub CI and local | ✅ pass; JS 275 kB (91 kB gzip); no E2E code in the release bundle (QA-28) |
+| `npm audit` (all) / `--omit=dev` | GitHub CI and local | ✅ 0 / 0 vulnerabilities |
+| `npx playwright test`, 5 viewports (Chromium) | GitHub CI run 46557159338 | ✅ 91 passed, 19 skipped by design, 0 failed |
+| Rule combinations, 400 rulesets × 5 | local, final engine code | ✅ 1,999 / 1,999 completed, 0 failures, 15,208 offered wins cross-checked, 49 multi-winner hands. 1 game (combo-77-3) excused under QA-27: a warned ruleset where 446 of 451 hands were draws. The excuse requires the warning, 100+ completed hands and at least 90% draws. |
+| Release-candidate simulations | local, final engine code | ✅ all clean (table above) |
+| AI strength (2,000 hands × 3 pairings × 3 rulesets) | local | ✅ Hard > Medium > Easy on every ruleset |
+| Native iOS compile / Simulator | GitHub macOS runner, `ios-simulator.yml` | see RELEASE_CERTIFICATION.md §9 |
 
-The final results follow in a later commit.
+Engine code (`src/engine`, `src/scoring`, `src/solver`, `src/rules`, `src/ai`) last changed in 2a030d7 (QA-27).
+Every simulation above ran on that engine code. Later source changes touch only the E2E-hook guards in
+`main.tsx` / `App.tsx` (QA-28) and two comments.
