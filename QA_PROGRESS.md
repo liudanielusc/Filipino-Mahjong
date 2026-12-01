@@ -78,7 +78,7 @@ Final code: `98c28a5` on `qa/launch-readiness`. Later commits change documentati
 | Rule combinations, 400 rulesets × 5 | local, final engine code | ✅ 1,999 / 1,999 completed, 0 failures, 15,208 offered wins cross-checked, 49 multi-winner hands. 1 game (combo-77-3) excused under QA-27: a warned ruleset where 446 of 451 hands were draws. The excuse requires the warning, 100+ completed hands and at least 90% draws. |
 | Release-candidate simulations | local, final engine code | ✅ all clean (table above) |
 | AI strength (2,000 hands × 3 pairings × 3 rulesets) | local | ✅ Hard > Medium > Easy on every ruleset |
-| Native iOS compile / Simulator | GitHub macOS runner, `ios-simulator.yml` | see RELEASE_CERTIFICATION.md §9 |
+| Native iOS compile / Simulator | GitHub macOS runner, `ios-simulator.yml` (Xcode 26.6) | ✅ builds; launches to the menu; felt (not white) at 2 s after the QA-29 fix; no JS or CSP errors in the app log |
 
 Engine code (`src/engine`, `src/scoring`, `src/solver`, `src/rules`, `src/ai`) last changed in 2a030d7 (QA-27).
 Every simulation above ran on that engine code. Later source changes touch only the E2E-hook guards in

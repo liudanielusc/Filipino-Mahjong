@@ -11,6 +11,9 @@ const config: CapacitorConfig = {
   loggingBehavior: 'debug',
   ios: {
     contentInset: 'never', // safe areas are handled in CSS (env(safe-area-inset-*))
+    // The web view is white (systemBackground) until the page paints; match the felt so the launch
+    // image hands over to the menu without a white flash (seen in the first Simulator run).
+    backgroundColor: '#093426',
   },
 };
 

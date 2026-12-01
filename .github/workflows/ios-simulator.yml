@@ -40,20 +40,26 @@ jobs:
           xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO | tail -60
-      - name: Launch in a simulator and screenshot
+      - name: Launch in a simulator, screenshot and collect the app log
         if: ${{ inputs.launch }}
         run: |
           set -euo pipefail
-          udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in d for x in d[r] if 'iPhone' in x['name']))")
+          out="$RUNNER_TEMP/sim"; mkdir -p "$out"
+          udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; xs=[x for r in d for x in d[r] if 'iPhone' in x['name']]; pro=[x for x in xs if 'Pro' in x['name']]; print((pro or xs)[0]['udid'])")
           xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b   # wait until the simulator has finished booting
+          sleep 5
+          xcrun simctl io "$udid" screenshot "$out/0-home.png"
           app=$(find "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)
           xcrun simctl install "$udid" "$app"
           xcrun simctl launch "$udid" io.github.liudanielusc.pinoymahjong
-          sleep 8
-          xcrun simctl io "$udid" screenshot "$RUNNER_TEMP/launch.png"
+          for t in 2 8 20; do sleep $(( t == 2 ? 2 : t == 8 ? 6 : 12 )); xcrun simctl io "$udid" screenshot "$out/1-launch-${t}s.png"; done
+          # Capacitor logs console messages and JavaScript errors in Debug builds
+          xcrun simctl spawn "$udid" log show --last 2m --style compact --predicate 'process == "App"' > "$out/app.log" || true
+          grep -iE "error|exception|refused|violat|⚡️|failed" "$out/app.log" | head -80 || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ inputs.launch }}
         with:
           name: simulator-launch
-          path: ${{ runner.temp }}/launch.png
+          path: ${{ runner.temp }}/sim/
           retention-days: 7

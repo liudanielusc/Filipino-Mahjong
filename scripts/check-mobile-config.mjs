@@ -11,6 +11,7 @@ const need = (ok, msg) => ok || problems.push(msg);
 const cap = read('capacitor.config.ts');
 need(cap.includes(`appId: '${APP_ID}'`), `capacitor.config.ts appId must be ${APP_ID}`);
 need(/loggingBehavior:\s*'debug'/.test(cap), "capacitor.config.ts loggingBehavior must be 'debug' (no bridge logs in release)");
+need(/backgroundColor:\s*'#093426'/.test(cap), 'capacitor.config.ts ios.backgroundColor must be the felt colour (no white flash at launch)');
 
 const plist = read('ios/App/App/Info.plist');
 need(/<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/.test(plist), 'Info.plist: ITSAppUsesNonExemptEncryption must be false');
