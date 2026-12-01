@@ -59,7 +59,8 @@ export function App({ store }: { store: KeyValueStore }) {
   const [saved, setSaved] = useState<GameSession | null>(() => loadSession(store));
   const [stats, setStats] = useState<Stats>(() => loadStats(store));
   // E2E builds can open the table in an exact scripted position (?scenario=…)
-  const [scenario] = useState(() => scenarioSession(DEFAULT_LEVELS));
+  // the build-time check lets release builds drop the E2E module entirely
+  const [scenario] = useState(() => (import.meta.env.DEV || import.meta.env.VITE_E2E === '1' ? scenarioSession(DEFAULT_LEVELS) : null));
   const [active, setActive] = useState<GameSession | null>(scenario);
   const [screen, setScreen] = useState<Screen>(scenario ? 'game' : 'home');
   const [rulesFor, setRulesFor] = useState<RulesConfig | null>(null);
