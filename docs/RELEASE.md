@@ -16,7 +16,8 @@ upload, so change it now if you want a different one: `capacitor.config.ts`, `sc
 - **Not yet built or run on a device.** The project has never been compiled by Xcode, because there is no Mac
   here. The first CI archive is the first real compile.
 - **Repository:** local git with `main` and the QA branch `qa/launch-readiness`; `origin` points to
-  `liudanielusc/pinoy-mahjong`, which does not exist on GitHub yet. No environment or secrets. See HANDOFF.md.
+  the public GitHub repository `liudanielusc/Filipino-Mahjong` (first pushed 30 November 2026). No environment or
+  secrets yet. See HANDOFF.md.
 
 ## One-time setup (owner)
 

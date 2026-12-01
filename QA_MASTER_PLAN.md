@@ -12,7 +12,7 @@ monetization, ads or analytics (none authorized).
 
 - **No Mac.** No Xcode, iOS Simulator, XCTest or signing, so there is no native iOS build or native UI test. Every
   iPhone check here is browser emulation, and is labelled as such.
-- **No GitHub remote yet** (the repo `liudanielusc/pinoy-mahjong` does not exist) and Actions minutes are
+- **No GitHub remote yet** at the start of QA (the repository `liudanielusc/Filipino-Mahjong` was first pushed on 30 November 2026, on the owner's instruction) and Actions minutes are
   limited. Nothing remote is run. Workflows are prepared and validated only as files.
 
 ## Phases → how each is executed here

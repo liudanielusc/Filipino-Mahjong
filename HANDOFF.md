@@ -1,8 +1,8 @@
 # Handoff — resume here
 
 **Project:** `C:\Users\liuda\Projects\pinoy-mahjong` (Pinoy Mahjong, React 18 + TypeScript + Vite 8 + Capacitor 8 iOS).
-**Branch:** `qa/launch-readiness` (local only), based on `main` @ 893555d. `origin` is configured
-(`https://github.com/liudanielusc/pinoy-mahjong.git`) but **the GitHub repository does not exist yet**.
+**Branch:** `qa/launch-readiness`, based on `main` @ 893555d. **Repository:** `https://github.com/liudanielusc/Filipino-Mahjong`
+(public), `origin`. `main` and `qa/launch-readiness` were first pushed on 30 November 2026, on the owner's instruction.
 
 **Never push, create the repo, open or merge a PR, run a remote workflow or push a tag without the owner's explicit
 say-so.** Each push needs its own approval. Pushing an `ios-v*` tag (or running "iOS release") uploads to TestFlight
@@ -46,17 +46,11 @@ npm audit                                # dependency audit (0 at last run)
 
 Screenshots, simulation JSON and performance JSON land in `qa-artifacts/` (git-ignored).
 
-## When GitHub is available again (run only with the owner's approval, in this order)
+## Next steps on GitHub (run only with the owner's approval, in this order)
 
-1. Create the repository (private recommended until launch):
+1. ~~Create the repository~~ — done: `liudanielusc/Filipino-Mahjong` (public).
+2. ~~Push `main` and the QA branch~~ — done on 30 November 2026. Open the PR:
    ```bash
-   gh repo create liudanielusc/pinoy-mahjong --private --source . --remote origin
-   ```
-   (or create it on github.com with no README, then keep the existing `origin`).
-2. Push `main` and the QA branch, and open a PR:
-   ```bash
-   git push -u origin main
-   git push -u origin qa/launch-readiness
    gh pr create --base main --head qa/launch-readiness --title "QA: launch readiness" --body-file RELEASE_READINESS.md
    ```
    This runs `ci.yml` once (Linux: verify job, then the Playwright e2e job). Check that both jobs pass.
