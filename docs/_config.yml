@@ -1,0 +1,10 @@
+# GitHub Pages (Jekyll) for the public App Store pages only: index, SUPPORT, PRIVACY.
+title: Pinoy Mahjong
+description: Traditional Filipino mahjong for iPhone
+theme: jekyll-theme-minimal
+exclude:
+  - ARCHITECTURE.md
+  - RELEASE.md
+  - RULES.md
+  - STORE_LISTING.md
+  - screenshots

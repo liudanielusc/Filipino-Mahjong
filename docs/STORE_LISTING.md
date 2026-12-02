@@ -89,7 +89,12 @@ needed. The configuration gate checks the key.
 
 - Data collection: **"No, we do not collect data from this app."**
 - Tracking: none. No third-party SDKs; dependencies are React and Capacitor core, haptics and preferences.
-- Privacy policy URL and Support URL: both required. Publish `docs/PRIVACY.md` and `docs/SUPPORT.md` (GitHub Pages from `/docs` on `main` needs a public repository on the free plan; any static host works) and enter their URLs. Fill in the contact address first.
+- **Privacy policy URL:** https://liudanielusc.github.io/Filipino-Mahjong/PRIVACY.html
+- **Support URL:** https://liudanielusc.github.io/Filipino-Mahjong/SUPPORT.html
+- **Marketing URL** (optional): https://liudanielusc.github.io/Filipino-Mahjong/
+
+These are published with GitHub Pages from `/docs` on `main`. The contact channel is the repository's GitHub Issues
+page. To use an email instead, edit `docs/PRIVACY.md` and `docs/SUPPORT.md` and merge to `main`.
 - Privacy manifest: `ios/App/App/PrivacyInfo.xcprivacy` declares UserDefaults (reason CA92.1) and no tracking.
 
 ## Support page (draft text)
@@ -110,21 +115,26 @@ needed. The configuration gate checks the key.
 | Rules text | Written for this app from the sources cited in docs/RULES.md | Original wording |
 | Launch image | Drawn from shapes (`scripts/make-splash.py`), same felt and tile as the icon | Original work. The config gate rejects Capacitor's placeholder. |
 
-## Screenshots: inventory and captions
+## Screenshots: ready to upload (6.9" iPhone, 2868 × 1320, landscape)
 
-Required: one set for the 6.9" iPhone display (2868 × 1320 landscape; App Store Connect scales it for smaller
-iPhones). Up to 10 allowed; 5 recommended. Capture them from the iOS Simulator (the manual `ios-simulator.yml`
-job, or a Mac) or from a TestFlight build on an iPhone 16/17 Pro Max. The browser screenshots in `qa-artifacts/`
-are QA evidence only, not store assets: they are not native renders.
+The files in `store/screenshots/` are rendered by `.github/workflows/store-screenshots.yml`. That workflow runs
+WebKit, the engine iOS uses for this app, on macOS, so tile glyphs use the iPhone's system fonts. They show the
+app's real screens:
+- shots 1, 2, 4, 5 and 6 come from a seeded real game and the real menus;
+- shot 3 comes from a scripted winning deal, so the result screen shows a full breakdown.
 
-| # | Screen | How to get there | Caption (≤ 40 characters reads best) |
+App Store Connect scales the 6.9" set for smaller iPhones. To use captures from a TestFlight build instead, take
+them on a 6.9" iPhone in landscape.
+
+Upload in this order:
+
+| Order | File | Screen | Suggested caption |
 |---|---|---|---|
-| 1 | The table mid-hand, your 17 tiles, a selected tile lifted | New game → Start game, play a few turns | Classic Filipino 16-tile mahjong |
-| 2 | Claim prompt (Pung / Chow / Pass buttons above the rack) | Play until an opponent discards a tile you can claim | Claim chow, pung and kang |
-| 3 | Winning hand result with the score breakdown | Win a hand (Tódas or Búnot) | Every winning hand explained |
-| 4 | Setup with house rules open (jokers, scoring) | New game → expand the rule groups | Play by your family's house rules |
-| 5 | Guided tutorial | How to play | Learn as you play |
-| 6 (optional) | Statistics | Statistics after a few games | Track your wins and best hands |
+| 1 | `01-table.png` | A hand in progress, a tile lifted to discard | Classic Filipino 16-tile mahjong |
+| 2 | `02-claim.png` | Claiming a discard (Chow / Pass) | Claim chow, pung and kang |
+| 3 | `03-result.png` | Winning hand with the score breakdown | Every winning hand explained |
+| 4 | `04-setup.png` | New game: presets and house rules | Play by your family's house rules |
+| 5 | `05-tutorial.png` | Guided practice lesson | Learn as you play |
+| 6 | `06-home.png` | Main menu | Three rule sets, three AI levels |
 
-Check each shot for a full rack inside the safe area (no tile under the Dynamic Island), and no debug overlays.
-E2E-only URL hooks do not exist in release builds.
+App Store screenshots carry no caption text of their own; the captions are for your reference.
