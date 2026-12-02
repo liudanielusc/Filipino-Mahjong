@@ -166,6 +166,8 @@ test.describe('full games', () => {
     await page.getByRole('button', { name: 'New game' }).click();
     const warning = page.getByText(/many hands end in a draw/);
     await expect(warning).toHaveCount(0);
+    // QA-30: selects drop the native look, or WebKit (iOS) draws them light under light text
+    expect(await page.getByRole('combobox', { name: 'Minimum hand' }).evaluate((e) => getComputedStyle(e).appearance)).toBe('none');
     await setSelect(page, 'Minimum hand', '8'); // 2 units: above a plain win
     await expect(warning).toBeVisible(); // QA-27: shown before the game starts
     await expect(page.getByRole('button', { name: 'Start game' })).toBeEnabled(); // a warning, not an error

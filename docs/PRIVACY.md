@@ -1,6 +1,6 @@
 # Pinoy Mahjong — Privacy Policy
 
-_Last updated: 30 November 2026 (draft, to be published by the developer)_
+_Last updated: 1 December 2026_
 
 Pinoy Mahjong is a single-player game. It does not collect, transmit, sell or share any personal data.
 
@@ -20,4 +20,4 @@ feedback uses the device's vibration engine and needs no permission.
 
 **Changes.** If this policy ever changes, the updated version will be published at this address with a new date.
 
-**Contact.** <support address to be provided by the developer>
+**Contact.** Questions about this policy: open an issue at [https://github.com/liudanielusc/Filipino-Mahjong/issues](https://github.com/liudanielusc/Filipino-Mahjong/issues).

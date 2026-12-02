@@ -1,7 +1,5 @@
 # Pinoy Mahjong — Support
 
-_Draft for publishing. The contact line needs the developer's support address before it goes live._
-
 **Pinoy Mahjong** is a traditional Filipino mahjong game for iPhone: 16-tile hands, flowers, a flipped joker and
 three computer opponents. It works fully offline.
 
@@ -24,11 +22,12 @@ main menu to resume, even after closing the app.
 **Is real money involved?** No. Scores are mahjong points only. There are no bets, purchases, prizes or ads.
 
 **What data do you collect?** None. Your saved game, settings and statistics stay on your iPhone. See the
-[privacy policy](PRIVACY.md).
+[privacy policy](PRIVACY.html).
 
 **How do I reset everything?** Statistics has a Reset button. Deleting the app removes all of its data.
 
 ## Contact
 
-Bug reports and questions: <support address to be provided by the developer>. Please include your iPhone model, iOS
-version and the app version (shown on the App Store page under Version History).
+Bug reports and questions: open an issue at [https://github.com/liudanielusc/Filipino-Mahjong/issues](https://github.com/liudanielusc/Filipino-Mahjong/issues) (a free GitHub account is needed).
+Please include your iPhone model, iOS version and the app version (shown on the App Store page under Version
+History).
