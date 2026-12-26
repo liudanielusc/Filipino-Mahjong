@@ -1,5 +1,9 @@
 # Release certification — Pinoy Mahjong 1.0.0 (iOS)
 
+> **Update, 26 December 2026:** the app is now **Todas! Filipino Mahjong** ("Pinoy Mahjong" was already taken on the App Store),
+> built with Xcode 27 and Capacitor 8.7.2, and checked on iPhone Duo sizes. Start from [docs/LAUNCH_KIT.md](docs/LAUNCH_KIT.md).
+> Issues QA-31 to QA-35 are in KNOWN_ISSUES.md. The text below was written before the rename.
+
 Date: 30 November 2026. Branch `qa/launch-readiness` on `github.com/liudanielusc/Filipino-Mahjong`. The final commit hash is in "Build identity" below.
 Everything in this report was executed on a Windows 11 machine with Node 24. **No step ran on a Mac, in Xcode, on
 an iOS Simulator or on an iPhone.** Browser results come from Chromium (Microsoft Edge) emulating iPhone

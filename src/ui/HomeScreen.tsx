@@ -1,3 +1,4 @@
+import { APP_NAME } from '../brand';
 import type { GameSession } from '../persistence/session';
 import { describeProgress } from '../engine/progression';
 import { Tile } from './tiles/Tile';
@@ -23,8 +24,8 @@ export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onStats, 
           <Tile kind={22} size="meld" />
           <Tile kind={34} size="meld" />
         </div>
-        <h1 className="home__title">Pinoy Mahjong</h1>
-        <p className="home__sub">Filipino Mahjong · 16 tiles · jokers · máno and ambitions</p>
+        <h1 className="home__title">{APP_NAME}</h1>
+        <p className="home__sub">16 tiles · jokers · máno and ambitions</p>
         <div className="home__actions">
           {saved && (
             <button className="btn btn--primary btn--big" onClick={onContinue}>

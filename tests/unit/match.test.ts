@@ -91,7 +91,7 @@ describe('replay and save/resume', () => {
 
   it('rejects files that are not saves, or from a newer app', () => {
     expect(() => deserializeMatch('nope')).toThrow(SaveError);
-    expect(() => deserializeMatch('{"format":"other","version":1}')).toThrow(/not a Pinoy Mahjong save/);
+    expect(() => deserializeMatch('{"format":"other","version":1}')).toThrow(/not a save/);
     const json = JSON.parse(serializeMatch(createMatch(PINOY_STANDARD, 'v')));
     json.version = 99;
     expect(() => deserializeMatch(JSON.stringify(json))).toThrow(/newer version/);

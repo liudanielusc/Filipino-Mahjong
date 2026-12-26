@@ -1,5 +1,9 @@
 # Release readiness — scorecard
 
+> **Update, 26 December 2026:** the app is now **Todas! Filipino Mahjong** ("Pinoy Mahjong" was already taken on the App Store),
+> built with Xcode 27 and Capacitor 8.7.2, and checked on iPhone Duo sizes. Start from [docs/LAUNCH_KIT.md](docs/LAUNCH_KIT.md).
+> Issues QA-31 to QA-35 are in KNOWN_ISSUES.md. The text below was written before the rename.
+
 Summary of RELEASE_CERTIFICATION.md (the full evidence) for Pinoy Mahjong 1.0.0, as of 30 November 2026.
 **Verdict: GO for TestFlight.** The app builds and launches in the iOS Simulator (Xcode 26.6), and every automated
 gate is green. What remains is the owner's: signing setup and upload, iPhone acceptance testing, and submission.

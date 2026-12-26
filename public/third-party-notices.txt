@@ -1,6 +1,6 @@
-Pinoy Mahjong — third-party notices
+Todas! Filipino Mahjong — third-party notices
 
-Pinoy Mahjong includes the following open-source software. The game itself, its tile art, icon, launch image
+Todas! Filipino Mahjong includes the following open-source software. The game itself, its tile art, icon, launch image
 and sounds are original work and are not covered by these notices.
 
 ==============================================================================
@@ -82,7 +82,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@capacitor/core 8.6.3 — MIT
+@capacitor/core 8.7.2 — MIT
 https://capacitorjs.com
 ------------------------------------------------------------------------------
 MIT License
@@ -108,7 +108,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@capacitor/ios 8.6.3 — MIT
+@capacitor/ios 8.7.2 — MIT
 https://capacitorjs.com
 ------------------------------------------------------------------------------
 MIT License
@@ -134,7 +134,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-@capacitor/haptics 8.0.2 — MIT
+@capacitor/haptics 8.0.3 — MIT
 
 ------------------------------------------------------------------------------
 Copyright 2020-present Ionic
@@ -162,7 +162,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-@capacitor/preferences 8.0.1 — MIT
+@capacitor/preferences 8.0.2 — MIT
 
 ------------------------------------------------------------------------------
 Copyright 2020-present Ionic

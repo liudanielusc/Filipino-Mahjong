@@ -412,3 +412,8 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
   .tile, .btn, .seat-badge { transition: none; }
   .tile--latest, .rack__drawn .tile, .meld, .modal__card, .seat-badge__wind { animation: none !important; }
 }
+/* Narrow landscape screens (iPhone SE, iPhone Duo outer display): the menu is ~350px wide with the Jokers
+   button and would cover the centred top opponent, so that seat slides left into the free corner (QA-33). */
+@media (max-width: 760px) and (orientation: landscape) {
+  .opponent--top { justify-content: flex-start; margin-left: -70px; padding-right: 290px; }
+}

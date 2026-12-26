@@ -1,6 +1,6 @@
-# Pinoy Mahjong — Support
+# Todas! Filipino Mahjong — Support
 
-**Pinoy Mahjong** is a traditional Filipino mahjong game for iPhone: 16-tile hands, flowers, a flipped joker and
+**Todas! Filipino Mahjong** is a traditional Filipino mahjong game for iPhone: 16-tile hands, flowers, a flipped joker and
 three computer opponents. It works fully offline.
 
 ## Common questions

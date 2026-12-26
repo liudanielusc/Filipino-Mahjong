@@ -1,29 +1,30 @@
-// Store screenshots from real seeded games (not scripted positions), with the 6.9" iPhone landscape safe areas
-// (Dynamic Island side 62 pt, home indicator 21 pt). See playwright.store.config.ts.
+// Store screenshots from a real seeded game, one set per project (size and safe areas in playwright.store.config.ts).
+// Only the winning hand is a scripted deal, so its result screen shows a full score breakdown.
 import { mkdirSync } from 'node:fs';
 import { type Page, expect, test } from '@playwright/test';
 import { acceptDialogs, playUntil, resultVisible } from '../e2e/helpers';
+import { APP_NAME } from '../../src/brand';
 
-const SAFE = '0,62,21,62';
-const OUT = 'store/screenshots';
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
 const SEED = env.STORE_SEED ?? 'store-1';
 
-const shot = async (page: Page, name: string) => {
-  mkdirSync(OUT, { recursive: true });
-  await page.waitForTimeout(600); // let animations settle
-  await page.screenshot({ path: `${OUT}/${name}.png` });
-};
 
 const humanTurn = (page: Page) => async () => (await page.locator('.actions__status', { hasText: 'Tap a tile' }).count()) > 0;
 const discardsOnTable = (page: Page) => page.locator('.pond .tile').count();
 
-test('store screenshots', async ({ page }) => {
+test('store screenshots', async ({ page }, info) => {
+  const SAFE = String(info.project.metadata.safe);
+  const OUT = `store/screenshots/${info.project.name}`;
+  const shot = async (p: Page, name: string) => {
+    mkdirSync(OUT, { recursive: true });
+    await p.waitForTimeout(600); // let animations settle
+    await p.screenshot({ path: `${OUT}/${name}.png` });
+  };
   acceptDialogs(page);
 
   // 1. Home screen (first launch, with the tutorial hint)
   await page.goto(`/?safe=${SAFE}&seed=${SEED}`);
-  await expect(page.getByRole('heading', { name: 'Pinoy Mahjong' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: APP_NAME })).toBeVisible();
   await shot(page, '06-home');
 
   // 2. Tutorial
@@ -53,8 +54,13 @@ test('store screenshots', async ({ page }) => {
   // 5. A claim prompt (chow / pung / kang / win offered on a discard)
   const claimOffered = async () =>
     (await page.locator('.actions--claim button', { hasText: /Chow|Pung|Kang|Tódas/ }).count()) > 0;
-  await playUntil(page, async () => (await claimOffered()) || (await resultVisible(page)()));
-  if (await claimOffered()) await shot(page, '02-claim');
+  for (let hand = 0; hand < 4; hand++) {
+    await playUntil(page, async () => (await claimOffered()) || (await resultVisible(page)()));
+    if (await claimOffered()) break;
+    await page.locator('.modal').getByRole('button', { name: 'Next hand' }).click(); // none this hand: play on
+  }
+  expect(await claimOffered()).toBe(true);
+  await shot(page, '02-claim');
 
   // 6. A winning hand's result with the score breakdown. A seeded scripted deal, so the player wins
   //    (escalera, all chow, búnot); the result screen is the real one.
