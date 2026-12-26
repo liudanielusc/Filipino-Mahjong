@@ -48,6 +48,9 @@ git -C C:\Users\liuda\Projects\pinoy-mahjong checkout main; git -C C:\Users\liud
 If the run stops **before** the upload step, fix the cause and use "Re-run failed jobs" on the same run. After a build has
 been uploaded, the next one needs a higher number: `ios-v1.0.0-2`.
 
+If it says **"The job was not acquired by Runner"**, GitHub had no free Xcode 27 Mac and nothing was built or uploaded. Use
+"Re-run failed jobs" until one is free; the build number is still good. This happened several times on 26 December 2026.
+
 Then App Store Connect → TestFlight → Internal Testing → **+**, add yourself and build 1.0.0 (1), and install it from the
 TestFlight app on your iPhone.
 

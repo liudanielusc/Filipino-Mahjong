@@ -35,8 +35,9 @@ export default defineConfig({
     { name: 'iphone-15-pro', use: iphone(852, 393), metadata: { safe: '0,59,21,59' } },
     { name: 'iphone-15-pro-max', use: iphone(932, 430), metadata: { safe: '0,59,21,59' } },
     // iPhone Duo (folding, Xcode 27.1 SDK): outer display, inner display, and the inner display's left half in
-    // Split View, which apps cannot opt out of. Points from a real device; the outer camera side is an estimate.
-    { name: 'iphone-duo-outer', use: iphone(678, 466), metadata: { safe: '0,62,21,0' } },
+    // Split View, which apps cannot opt out of. In the Xcode 27.1 Simulator the outer camera side takes ~70pt and
+    // was on the left; tested here with some margin.
+    { name: 'iphone-duo-outer', use: iphone(678, 466), metadata: { safe: '0,0,21,80' } },
     { name: 'iphone-duo-inner', use: iphone(951, 669), metadata: { safe: '0,0,21,0' } },
     { name: 'desktop', use: { viewport: { width: 1280, height: 800 } }, metadata: { safe: '0,0,0,0' } },
   ],
