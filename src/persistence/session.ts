@@ -42,7 +42,7 @@ export function deserializeSession(json: string): GameSession {
   } catch {
     throw new SaveError('The saved game is not valid JSON.');
   }
-  if (raw.format !== SESSION_FORMAT) throw new SaveError('This is not a Pinoy Mahjong game.');
+  if (raw.format !== SESSION_FORMAT) throw new SaveError('This is not a saved game from this app.');
   if (typeof raw.version !== 'number' || raw.version > SESSION_VERSION) throw new SaveError('This game was saved by a newer version of the app.');
   const match = deserializeMatch(JSON.stringify(raw.match));
   checkMatchIntegrity(match);

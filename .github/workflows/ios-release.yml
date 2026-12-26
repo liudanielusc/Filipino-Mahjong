@@ -1,6 +1,6 @@
 name: iOS release (TestFlight upload)
 
-# Builds the Release configuration on a GitHub macOS runner (Xcode 26+), signs it with Apple's cloud-managed signing
+# Builds the Release configuration on a GitHub macOS runner (Xcode 27, iOS 27 SDK), signs it with Apple's cloud-managed signing
 # through an App Store Connect API key, and uploads it to App Store Connect, where it appears in TestFlight.
 # No Mac is needed. Nothing here runs on pull requests or ordinary pushes. Setup: docs/RELEASE.md.
 #
@@ -37,7 +37,7 @@ concurrency:
 jobs:
   upload:
     name: Archive, sign, upload to App Store Connect
-    runs-on: macos-latest
+    runs-on: xcode-27 # Xcode 27 / iOS 27 SDK: Apple warns now (ITMS-90725) and requires it from April 2027
     timeout-minutes: 60
     environment: app-store
     steps:
@@ -76,6 +76,18 @@ jobs:
           node-version: 24
           cache: npm
 
+      # Before npm ci and the long build: fails in seconds, with the reason, if the Apple side is not ready.
+      - name: App Store Connect pre-flight (secrets, key, app record, build number)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          VERSION: ${{ steps.rel.outputs.version }}
+          BUILD: ${{ steps.rel.outputs.build }}
+        run: node scripts/check-asc.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash # pipefail
+
       # No secrets in any step below until "API key file".
       - name: Install, test, build web app, sync iOS
         run: npm ci && npm run lint && npx tsc --noEmit && npx vitest run && npx vite build && npx cap sync ios
@@ -83,25 +95,13 @@ jobs:
       - name: Configuration gate
         run: node scripts/check-mobile-config.mjs | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Xcode version (App Store requires Xcode 26 or later)
+      - name: Xcode version (iOS 27 SDK or later, no beta)
         run: |
           xcodebuild -version
-          major=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
-          [ "$major" -ge 26 ] || { echo "::error::Xcode $major is below the App Store minimum (26)"; exit 1; }
-
-      - name: Required secrets present
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          missing=""
-          for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do [ -n "${!v}" ] || missing="$missing $v"; done
-          if [ -n "$missing" ]; then
-            echo "::error::Missing secrets in the app-store environment:$missing. See docs/RELEASE.md."
-            exit 1
-          fi
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          [ "${sdk%%.*}" -ge 27 ] || { echo "::error::iOS SDK $sdk: the iOS 27 SDK or later is required (Apple ITMS-90725)"; exit 1; }
+          case "$(xcode-select -p)" in *[Bb]eta*) echo "::error::$(xcode-select -p) is a beta Xcode; App Store Connect rejects beta builds"; exit 1;; esac
+          echo "- $(xcodebuild -version | head -1), iOS SDK $sdk" >> "$GITHUB_STEP_SUMMARY"
 
       - name: API key file
         env:

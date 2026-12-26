@@ -33,7 +33,7 @@ export function deserializeMatch(json: string): MatchState {
   } catch {
     throw new SaveError('The save file is not valid JSON.');
   }
-  if (save?.format !== SAVE_FORMAT || typeof save.version !== 'number') throw new SaveError('This is not a Pinoy Mahjong save file.');
+  if (save?.format !== SAVE_FORMAT || typeof save.version !== 'number') throw new SaveError('This is not a save file.');
   if (save.version > MATCH_STATE_VERSION) throw new SaveError('This save was made by a newer version of the app.');
   while (save.version < MATCH_STATE_VERSION) {
     const migrate = migrations[save.version];

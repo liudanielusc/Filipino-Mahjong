@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "preflight": "node scripts/check-mobile-config.mjs && node scripts/check-store.mjs --online",
     "verify": "npm run lint && npm run typecheck && vitest run && vite build",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -16,16 +17,16 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@capacitor/core": "^8.6.3",
-    "@capacitor/haptics": "^8.0.2",
-    "@capacitor/ios": "^8.6.3",
-    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/haptics": "^8.0.3",
+    "@capacitor/ios": "^8.7.2",
+    "@capacitor/preferences": "^8.0.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/cli": "^8.7.2",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
     "@types/react": "^18.3.12",

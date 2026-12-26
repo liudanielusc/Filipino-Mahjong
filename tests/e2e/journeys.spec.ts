@@ -2,6 +2,7 @@
 // projects; short scripted ones on every project.
 import { expect, test } from '@playwright/test';
 import { acceptDialogs, playUntil, rackLabels, resultVisible, setSelect, startDefaultGame } from './helpers';
+import { APP_NAME } from '../../src/brand';
 
 const LONG = ['iphone-14', 'iphone-se'];
 const longOnly = (name: string) => test.skip(!LONG.includes(name), 'long journey runs on iPhone 14 and SE only');
@@ -9,7 +10,7 @@ const longOnly = (name: string) => test.skip(!LONG.includes(name), 'long journey
 test.describe('first launch and navigation', () => {
   test('J1 a new user sees the menu, the tutorial and empty statistics', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Pinoy Mahjong' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: APP_NAME })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Continue/ })).toHaveCount(0);
     await expect(page.getByText(/New to Filipino mahjong\? Start with How to play/)).toBeVisible(); // QA-15
     await page.getByRole('button', { name: 'How to play' }).click();
@@ -37,7 +38,7 @@ test.describe('damaged storage', () => {
       localStorage.setItem('pinoy-mahjong.presets.v1', '[{"broken":true}]');
     });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Pinoy Mahjong' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: APP_NAME })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Continue/ })).toHaveCount(0); // the damaged game is not offered
     expect(await page.evaluate(() => localStorage.getItem('pinoy-mahjong.session.v1'))).toBeNull(); // and was removed
     await page.getByRole('button', { name: 'Statistics' }).click();

@@ -8,9 +8,9 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const PACKAGES = ['react', 'react-dom', 'scheduler', '@capacitor/core', '@capacitor/ios', '@capacitor/haptics', '@capacitor/preferences'];
 
 const parts = [
-  'Pinoy Mahjong — third-party notices',
+  'Todas! Filipino Mahjong — third-party notices',
   '',
-  'Pinoy Mahjong includes the following open-source software. The game itself, its tile art, icon, launch image',
+  'Todas! Filipino Mahjong includes the following open-source software. The game itself, its tile art, icon, launch image',
   'and sounds are original work and are not covered by these notices.',
   '',
 ];

@@ -5,7 +5,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 // Connect; until then it can still be changed here (and in scripts/check-mobile-config.mjs and the release workflow).
 const config: CapacitorConfig = {
   appId: 'io.github.liudanielusc.pinoymahjong',
-  appName: 'Pinoy Mahjong',
+  appName: 'Todas',
   webDir: 'dist',
   // Bridge logging only in debug builds; TestFlight/App Store builds log nothing.
   loggingBehavior: 'debug',

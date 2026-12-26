@@ -4,6 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { playUntil, resultVisible } from './helpers';
+import { APP_NAME } from '../../src/brand';
 
 test('cold start, game start, tap latency, long tasks and memory over a long session', async ({ page }, info) => {
   test.skip(!['iphone-14', 'desktop'].includes(info.project.name), 'measured on iPhone 14 viewport and desktop');
@@ -15,7 +16,7 @@ test('cold start, game start, tap latency, long tasks and memory over a long ses
 
   const t0 = Date.now();
   await page.goto('/?seed=perf');
-  await expect(page.getByRole('heading', { name: 'Pinoy Mahjong' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: APP_NAME })).toBeVisible();
   const coldStartMs = Date.now() - t0;
   const nav = await page.evaluate(() => {
     const n = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;

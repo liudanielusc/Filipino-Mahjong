@@ -60,10 +60,19 @@ test('critical screens fit the screen and respect the safe areas', async ({ page
   await expect(page.locator('.pond--seat0 .tile')).toHaveCount(1);
   await page.goto(`/?scenario=selfDraw&safe=${safe}`);
   // top-right menu must not cover the top opponent's badge
-  const menu = await page.locator('.table__menu').boundingBox();
-  const top = await page.locator('.opponent--top .seat-badge').boundingBox();
-  expect(menu && top && (top.x + top.width <= menu.x || top.y >= menu.y + menu.height)).toBeTruthy();
+  const menuClearsBadge = async () => {
+    const menu = await page.locator('.table__menu').boundingBox();
+    const top = await page.locator('.opponent--top .seat-badge').boundingBox();
+    expect(menu && top && (top.x + top.width <= menu.x || top.y >= menu.y + menu.height)).toBeTruthy();
+  };
+  await menuClearsBadge();
   await shot(page, p, '03-table');
+  // with a joker in play the menu gains a "Jokers" button and is widest (QA-33)
+  await page.goto(`/?scenario=joker&safe=${safe}`);
+  await expect(page.getByRole('button', { name: 'Jokers' })).toBeVisible();
+  await menuClearsBadge();
+  await noHorizontalOverflow(page);
+  await page.goto(`/?scenario=selfDraw&safe=${safe}`);
 
   await page.getByRole('button', { name: 'Búnot!' }).click();
   await expect(page.locator('.result')).toBeVisible();

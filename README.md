@@ -1,5 +1,9 @@
 # Pinoy Mahjong
 
+> **Update, 26 December 2026:** the app is now **Todas! Filipino Mahjong** ("Pinoy Mahjong" was already taken on the App Store),
+> built with Xcode 27 and Capacitor 8.7.2, and checked on iPhone Duo sizes. Start from [docs/LAUNCH_KIT.md](docs/LAUNCH_KIT.md).
+> Issues QA-31 to QA-35 are in KNOWN_ISSUES.md. The text below was written before the rename.
+
 A four-player Filipino (Pinoy) Mahjong game against AI opponents, built on a configurable rules engine.
 
 - Rules spec: [docs/RULES.md](docs/RULES.md)

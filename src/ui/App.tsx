@@ -165,7 +165,7 @@ export function App({ store }: { store: KeyValueStore }) {
       )}
       {rulesFor && <RulesOverlay rules={rulesFor} onClose={() => setRulesFor(null)} />}
       </ErrorBoundary>
-      <div className="rotate-hint" aria-hidden="true">Turn your phone sideways to play</div>
+      <div className="rotate-hint" aria-hidden="true">Turn your phone sideways, or make this window wider, to play</div>
     </div>
   );
 }

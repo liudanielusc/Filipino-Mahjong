@@ -1,8 +1,8 @@
-# Pinoy Mahjong — Privacy Policy
+# Todas! Filipino Mahjong — Privacy Policy
 
-_Last updated: 1 December 2026_
+_Last updated: 26 December 2026_
 
-Pinoy Mahjong is a single-player game. It does not collect, transmit, sell or share any personal data.
+Todas! Filipino Mahjong is a single-player game. It does not collect, transmit, sell or share any personal data.
 
 **What is stored, and where.** The app saves your game in progress, your settings, your custom rule presets and
 your game statistics **only on your device**, using the operating system's app storage. This data never leaves your

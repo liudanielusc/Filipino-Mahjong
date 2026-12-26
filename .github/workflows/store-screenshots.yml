@@ -1,6 +1,6 @@
 name: Store screenshots (manual)
 
-# Renders the App Store 6.9" iPhone screenshots (2868 x 1320, landscape) in WebKit, the engine behind the iOS web
+# Renders the App Store iPhone screenshot sets (landscape, sizes in playwright.store.config.ts) in WebKit, the engine behind the iOS web
 # view, on macOS so tile glyphs use the iPhone's system fonts. Manual only. Output: the `store-screenshots`
 # artifact (commit the PNGs to store/screenshots/). Free on a public repository.
 on:
@@ -27,6 +27,8 @@ jobs:
         run: npx playwright test -c playwright.store.config.ts
         env:
           CI: '1'
+      - name: Remove the alpha channel and check sizes
+        run: python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install pillow && "$RUNNER_TEMP/v/bin/python" scripts/flatten-screenshots.py && node scripts/check-store.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: store-screenshots

@@ -1,8 +1,8 @@
 name: iOS simulator build (manual)
 
-# First native compile of the Capacitor iOS project, unsigned, for the iOS Simulator. Manual only:
-# macOS runners cost about 10x Linux minutes. No secrets, no signing, nothing is uploaded.
-# Optionally boots a simulator, installs the app and takes a launch screenshot.
+# Native checks without signing. Manual only; no secrets, nothing is uploaded.
+#   build:   Debug build for the Simulator, then launches it on an iPhone and on the folding iPhone Duo
+#   archive: the Release archive for real devices that ios-release.yml makes, minus signing, with the same checks
 on:
   workflow_dispatch:
     inputs:
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/sim"; mkdir -p "$out"
-          udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; xs=[x for r in d for x in d[r] if 'iPhone' in x['name']]; pro=[x for x in xs if 'Pro' in x['name']]; print((pro or xs)[0]['udid'])")
+          udid=$(python3 scripts/ios-pick-simulator.py device)   # a single-screen iPhone, never the Duo
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b   # wait until the simulator has finished booting
           sleep 5
@@ -57,9 +57,59 @@ jobs:
           # Capacitor logs console messages and JavaScript errors in Debug builds
           xcrun simctl spawn "$udid" log show --last 2m --style compact --predicate 'process == "App"' > "$out/app.log" || true
           grep -iE "error|exception|refused|violat|⚡️|failed" "$out/app.log" | head -80 || true
+      - name: Launch on the folding iPhone Duo (both displays)
+        if: ${{ inputs.launch }}
+        continue-on-error: true # informational: the Duo runtime is new on these images
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/sim"
+          udid=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in d for x in d[r] if 'Duo' in x['name']))")
+          xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b
+          app=$(find "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name '*.app' | head -1)
+          xcrun simctl install "$udid" "$app" && xcrun simctl launch "$udid" io.github.liudanielusc.pinoymahjong
+          sleep 20
+          xcrun simctl io "$udid" enumerate | tee "$out/duo-displays.txt"
+          xcrun simctl io help screenshot 2>&1 | head -20 || true
+          n=0
+          for id in $(grep -iE "Screen ID|Display ID|UUID" "$out/duo-displays.txt" | sed -E 's/.*: *//' | sort -u) internal external; do
+            n=$((n+1)); xcrun simctl io "$udid" screenshot --display="$id" "$out/2-duo-$n.png" || true
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ inputs.launch }}
         with:
           name: simulator-launch
           path: ${{ runner.temp }}/sim/
           retention-days: 7
+
+  archive:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npx vite build && npx cap sync ios && node scripts/check-mobile-config.mjs
+      - name: Release archive for iOS devices (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION=1 PM_GIT_COMMIT="$GITHUB_SHA" | tail -20
+      - name: Same archive checks as the release
+        run: |
+          set -euo pipefail
+          A="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"; P="$A/Info.plist"
+          v() { /usr/libexec/PlistBuddy -c "Print :$1" "$P"; }
+          want() { [ "$(v "$1")" = "$2" ] || { echo "::error::$1 is $(v "$1"), expected $2"; exit 1; }; echo "$1 = $2"; }
+          want CFBundleIdentifier io.github.liudanielusc.pinoymahjong; want CFBundleDisplayName Todas
+          want CFBundleShortVersionString 1.0.0; want CFBundleVersion 1; want PMGitCommit "$GITHUB_SHA"; want CAPACITOR_DEBUG false
+          want ITSAppUsesNonExemptEncryption false
+          echo "SDK $(v DTSDKName), Xcode $(v DTXcode), minimum iOS $(v MinimumOSVersion)"
+          [[ "$(v DTSDKName)" == iphoneos2[7-9]* ]] || { echo "::error::built with $(v DTSDKName)"; exit 1; }
+          [ -f "$A/PrivacyInfo.xcprivacy" ] && [ -f "$A/public/index.html" ] && [ -f "$A/public/third-party-notices.txt" ] && [ -d "$A/Base.lproj/LaunchScreen.storyboardc" ] || { echo "::error::a bundled file is missing"; ls -R "$A" | head -60; exit 1; }
+          if grep -rqE "scenario|VITE_E2E" "$A/public/assets"; then echo "::error::test hooks in the release bundle"; exit 1; fi
+          lipo -archs "$A/App"; du -sh "$A"
