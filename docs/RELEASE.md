@@ -17,6 +17,17 @@ first upload. **The owner's step-by-step guide is [LAUNCH_KIT.md](LAUNCH_KIT.md)
 - **`node scripts/check-mobile-config.mjs`** and **`node scripts/check-store.mjs`** are the configuration and store gates; both
   run in CI.
 
+## Native results (26 December 2026, commit fa996fd, Xcode 27.1, iOS 27.1 SDK)
+
+[Run 51996273115](https://github.com/liudanielusc/Filipino-Mahjong/actions/runs/51996273115). The app code on `main` is the same.
+
+- **Release archive for devices, unsigned:** succeeded. Bundle ID, name, version, debug off, privacy manifest, launch screen and
+  license notices are all as the release expects; arm64, 2.1 MB; no test hooks.
+- **iPhone Simulator:** the menu is on screen within 2 s, full width, with no white flash and no errors in the app log.
+- **iPhone Duo Simulator:** fills the outer display. The inner display was off (the simulated phone was closed), so it has been
+  checked only in browser tests at its size.
+- **Still untested:** signing and upload, and anything on a real phone.
+
 ## Each TestFlight build
 
 ```bash
