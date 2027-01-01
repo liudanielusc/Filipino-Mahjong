@@ -19,6 +19,8 @@ React + TypeScript + Vite + Capacitor.
 - **Tutorial** (`src/tutorial/`, `src/ui/tutorial/`): 16 lessons. Six are practice tasks on real engine positions
   (discard, chow, pung, secret, a joker búnot, tódas). The buttons are the engine's legal actions, and a wrong
   move gets a hint.
+- **Coach** (`src/coach/`, `src/ui/practice/`): any hand is played again from the match's seed and action log, and the Hard player says what it would
+  have done with what you could see. Daily problems come from whole computer-played hands, and your own costly discards come back to play again.
 - **Statistics** (`src/stats/`, `StatsScreen.tsx`):
   - games, hands, win rate, self-draw share, discard wins, deal-ins, average per hand and per game;
   - best hand, joker usage, máno win rate and longest streak, winning patterns, average game length;
