@@ -11,12 +11,14 @@ import type { KeyValueStore } from '../persistence/storage';
 import { type Stats, emptyStats, loadStats, saveStats, updateStats } from '../stats/stats';
 import { type Progress, addHand, dayKey, loadProgress, saveProgress } from '../coach/progress';
 import { type Review, reviewHand } from '../coach/review';
+import { type TableGame, loadGame, saveGame } from '../scorer/game';
 import { HomeScreen } from './HomeScreen';
 import { useGame } from './game/useGame';
 import { PracticeScreen } from './practice/PracticeScreen';
 import { ReviewModal } from './practice/ReviewModal';
 import { ResultModal } from './result/ResultModal';
 import { RulesOverlay } from './RulesOverlay';
+import { ScorerScreen } from './scorer/ScorerScreen';
 import { SetupScreen, type SetupResult } from './setup/SetupScreen';
 import { StatsScreen } from './StatsScreen';
 import { Table } from './table/Table';
@@ -26,7 +28,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { scenarioSession } from './e2e';
 import './styles.css';
 
-type Screen = 'home' | 'setup' | 'game' | 'stats' | 'tutorial' | 'practice';
+type Screen = 'home' | 'setup' | 'game' | 'stats' | 'tutorial' | 'practice' | 'scorer';
 const DEFAULT_LEVELS: Levels = ['medium', 'medium', 'medium', 'medium'];
 
 /** `?seed=` fixes the deal. Only for development and end-to-end test builds (QA-09). */
@@ -70,6 +72,7 @@ export function App({ store }: { store: KeyValueStore }) {
   const [saved, setSaved] = useState<GameSession | null>(() => loadSession(store));
   const [stats, setStats] = useState<Stats>(() => loadStats(store));
   const [progress, setProgressState] = useState<Progress>(() => loadProgress(store));
+  const [table, setTableState] = useState<TableGame | null>(() => loadGame(store));
   // E2E builds can open the table in an exact scripted position (?scenario=…)
   // the build-time check lets release builds drop the E2E module entirely
   const [scenario] = useState(() => (import.meta.env.DEV || import.meta.env.VITE_E2E === '1' ? scenarioSession(DEFAULT_LEVELS) : null));
@@ -99,6 +102,11 @@ export function App({ store }: { store: KeyValueStore }) {
       }),
     [store],
   );
+
+  const setTable = (g: TableGame | null) => {
+    setTableState(g);
+    saveGame(store, g);
+  };
 
   const persist = useCallback(
     (s: GameSession) => {
@@ -154,6 +162,8 @@ export function App({ store }: { store: KeyValueStore }) {
           onTutorial={() => setScreen('tutorial')}
           onPractice={() => setScreen('practice')}
           onStats={() => setScreen('stats')}
+          onScorer={() => setScreen('scorer')}
+          scoring={table !== null}
           onRules={() => setRulesFor(PINOY_STANDARD)}
           firstVisit={!saved && stats.hands.played === 0}
         />
@@ -173,6 +183,7 @@ export function App({ store }: { store: KeyValueStore }) {
       )}
       {screen === 'tutorial' && <TutorialScreen sound={settings.sound} onExit={() => setScreen('home')} onPlay={() => setScreen('setup')} />}
       {screen === 'practice' && <PracticeScreen progress={progress} onChange={setProgress} onBack={() => setScreen('home')} />}
+      {screen === 'scorer' && <ScorerScreen game={table} customPresets={customPresets} onChange={setTable} onBack={() => setScreen('home')} />}
       {screen === 'stats' && (
         <StatsScreen
           stats={stats}

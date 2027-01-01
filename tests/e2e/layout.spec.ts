@@ -23,6 +23,17 @@ test('critical screens fit the screen and respect the safe areas', async ({ page
   await noHorizontalOverflow(page);
   await shot(page, p, '02-setup');
 
+  await page.goto(`/?safe=${safe}`);
+  await page.getByRole('button', { name: 'Score a real game' }).click();
+  await page.getByRole('button', { name: 'Start scoring' }).click();
+  await noHorizontalOverflow(page);
+  await shot(page, p, '14-score-sheet');
+  await page.getByRole('button', { name: 'Someone won' }).click();
+  await noHorizontalOverflow(page);
+  const pal = await page.locator('.scorer__palette').evaluate((el) => ({ right: el.getBoundingClientRect().right, inner: window.innerWidth }));
+  expect(pal.right).toBeLessThanOrEqual(pal.inner - r); // every tile can be reached
+  await shot(page, p, '15-win-form');
+
   // the table with a full 17-tile hand (the máno's first turn is at most 17; scenario gives 17)
   await page.goto(`/?scenario=selfDraw&safe=${safe}`);
   await expect(page.locator('.rack')).toBeVisible();
@@ -123,4 +134,11 @@ test('no serious accessibility violations on the main screens', async ({ page },
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.locator('.coach__rack')).toBeVisible({ timeout: 60_000 });
   await check('problem');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Score a real game' }).click();
+  await check('scorer start');
+  await page.getByRole('button', { name: 'Start scoring' }).click();
+  await check('score sheet');
+  await page.getByRole('button', { name: 'Someone won' }).click();
+  await check('win form');
 });

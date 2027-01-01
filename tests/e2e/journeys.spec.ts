@@ -209,6 +209,39 @@ test.describe('full games', () => {
     await expect(page.getByText(/^1 of \d done/)).toBeVisible();
   });
 
+  test('J24 a real game is scored tile by tile, kept, and taken back', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Score a real game' }).click();
+    await page.getByLabel('Player 1', { exact: true }).fill('Ana');
+    await page.getByLabel('Rules').selectOption('classicNoJoker');
+    await page.getByRole('button', { name: 'Start scoring' }).click();
+    await page.getByRole('button', { name: 'Kang, secret, flowers' }).click();
+    await page.getByRole('button', { name: /^Secret/ }).click();
+    await expect(page.getByRole('region', { name: 'Ana' })).toContainText('+1½');
+    await page.getByRole('button', { name: 'Someone won' }).click();
+    await page.getByRole('group', { name: 'Winner' }).getByRole('button', { name: 'Ana' }).click();
+    await page.getByRole('button', { name: 'Búnot: drew it' }).click();
+    const tiles = [...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `${n} Characters`), ...Array<string>(3).fill('1 Dots'), ...[1, 2, 3, 5, 5].map((n) => `${n} Bamboo`)];
+    for (const t of tiles) await page.getByRole('button', { name: `Add ${t}` }).click();
+    await expect(page.getByText('Tap the winning tile.')).toBeVisible();
+    await page.getByRole('group', { name: /^Hand, 17 of 17/ }).getByRole('button', { name: '1 Bamboo' }).click();
+    await page.getByRole('button', { name: 'This tile won' }).click();
+    await expect(page.getByText(/Escalera ½/)).toBeVisible();
+    await page.getByRole('button', { name: 'Record this hand' }).click();
+    // 1 for the win, ½ escalera, ¼ all up, ¼ no flowers: 2, twice from each of three, and the secret's 1½
+    await expect(page.getByRole('region', { name: 'Ana' })).toContainText('+13½');
+    await expect(page.getByRole('region', { name: 'Ana' })).toContainText('Máno, 1 kept');
+    await page.reload(); // kept on the device
+    await page.getByRole('button', { name: 'Your real game’s score' }).click();
+    await expect(page.getByRole('region', { name: 'Ana' })).toContainText('+13½');
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByRole('region', { name: 'Ana' })).toContainText('+1½');
+    await page.getByRole('button', { name: 'End the game' }).click();
+    await expect(page.getByText('Player 2 gives Ana')).toBeVisible();
+    await page.getByRole('button', { name: 'Finish and clear the sheet' }).click();
+    await expect(page.getByRole('heading', { name: 'Score a real game' })).toBeVisible();
+  });
+
   test('J16 sound and motion settings persist', async ({ page }) => {
     await startDefaultGame(page, 'e2e-sound');
     await page.getByRole('button', { name: 'Sound on' }).click();

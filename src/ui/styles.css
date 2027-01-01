@@ -284,6 +284,7 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 .home__actions { display: grid; gap: 10px; margin-top: 8px; min-width: min(320px, 80vw); }
 .home__actions .btn { justify-content: center; }
 .home__row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.home__wide { grid-column: span 2; }
 .home__hint { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
 .btn--tip { background: transparent; border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
 .btn--big { min-height: 52px; justify-content: center; flex-direction: column; gap: 2px; font-size: 16px; }
@@ -442,3 +443,22 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 @media (max-width: 760px) and (orientation: landscape) {
   .opponent--top { justify-content: flex-start; margin-left: -70px; padding-right: 290px; }
 }
+
+/* ---------------------------------------------------------------- scoring a real game */
+.scorer__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.scorer .btn[aria-pressed='true'] { background: var(--gold); color: #3b2a05; }
+.scorer__form { display: grid; grid-template-columns: minmax(230px, 300px) 1fr; gap: 10px; align-items: start; }
+.scorer__tiles { grid-column: 2; grid-row: 1 / span 2; }
+.scorer__palette { display: grid; grid-template-columns: repeat(9, max-content); gap: 4px; margin: 8px 0; }
+.scorer__hand { display: flex; flex-wrap: wrap; gap: 3px; align-items: flex-end; min-height: 48px; margin: 8px 0; padding: 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.18); }
+.scorer__set { display: inline-flex; gap: 1px; margin-right: 6px; padding: 0 0 2px; border: 0; border-bottom: 2px solid var(--gold); background: none; cursor: pointer; }
+.scorer__players { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.scorer__player { display: grid; gap: 2px; text-align: center; }
+.scorer__player--mano { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.scorer__player strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.scorer__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.scorer__log { max-height: 46vh; overflow: auto; }
+.scorer__pays { margin: 8px 0; padding: 0; list-style: none; font-size: 14px; }
+.scorer__pays li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+.scorer .row input[type='number'] { width: 76px; }
+.scorer .neg { color: #ffb4a6; }
