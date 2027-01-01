@@ -251,6 +251,13 @@ highest-scoring hand (stored as a replayable snapshot), jokers held and used at 
 ambition frequencies, average game duration, and per-opponent AI results. Statistics are stored separately from
 saves and computed from `HandResult` records.
 
+### Coach
+
+`src/coach/` sits beside the statistics and uses only what already exists. `replay.ts` rebuilds any hand of a match from its
+seed and action log. `review.ts` asks the Hard player about each discard and claim, from that seat's `PlayerView`, so it
+never uses hidden tiles. `drills.ts` finds the daily problems in computer-played hands. `progress.ts` is the practice
+record (`pinoy-mahjong.practice.v1`), separate from saves and statistics.
+
 ## 11. Phased plan
 
 | Phase | Deliverable | Exit criteria |

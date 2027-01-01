@@ -87,6 +87,15 @@ test('critical screens fit the screen and respect the safe areas', async ({ page
   await page.getByRole('button', { name: 'How to play' }).click();
   await noHorizontalOverflow(page);
   await shot(page, p, '06-tutorial');
+
+  await page.goto(`/?safe=${safe}`);
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await noHorizontalOverflow(page);
+  await shot(page, p, '07-practice');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.locator('.coach__rack')).toBeVisible({ timeout: 60_000 });
+  await noHorizontalOverflow(page);
+  await shot(page, p, '08-problem');
 });
 
 test('no serious accessibility violations on the main screens', async ({ page }, info) => {
@@ -108,4 +117,10 @@ test('no serious accessibility violations on the main screens', async ({ page },
   await page.goto('/');
   await page.getByRole('button', { name: 'How to play' }).click();
   await check('tutorial');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await check('practice');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.locator('.coach__rack')).toBeVisible({ timeout: 60_000 });
+  await check('problem');
 });

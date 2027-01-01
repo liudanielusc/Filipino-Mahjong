@@ -13,7 +13,7 @@ import type { Kind } from '../rules/catalog';
 import type { RulesConfig } from '../rules/schema';
 import type { TileId } from '../rules/tileset';
 import { type Action, type HandState, type Meld, legalActions } from '../engine/hand';
-import type { Rng } from '../engine/rng';
+import { type Rng, createRng } from '../engine/rng';
 import type { Seat } from '../engine/seating';
 import { type PlayerView, viewFor } from '../engine/view';
 import { discardDanger, maxThreat } from './danger';
@@ -76,7 +76,7 @@ function decideTurn(ctx: AiCtx, legal: readonly Action[], profile: Profile, rng:
     if (!profile.strictClaims || shanten(ctx, after) <= bestDiscardShanten(ctx, current)) return { action: a, why: 'secret' };
   }
 
-  const discards = legal.filter((a): a is Extract<Action, { type: 'discard' }> => a.type === 'discard');
+  const discards = legal.filter((a): a is Discard => a.type === 'discard');
   return { action: chooseDiscard(ctx, current, discards, profile, rng), why: 'discard' };
 }
 
@@ -92,17 +92,27 @@ function bestDiscardShanten(ctx: AiCtx, h: HandShape): number {
   return best;
 }
 
-interface Scored {
-  action: Extract<Action, { type: 'discard' }>;
+export type Discard = Extract<Action, { type: 'discard' }>;
+/** Stands for the jokers, which are only ever offered as a forced discard. */
+export const JOKER = -1;
+
+/** One kind the player could throw, and what it leaves. */
+export interface Scored {
+  action: Discard;
   kind: Kind;
+  /** steps from ready after the discard */
   sh: number;
+  /** unseen tiles that would then help; 0 when the profile does not count them */
+  useful: number;
+  /** 0..1, how likely it is to be someone's winning tile; 0 when the profile does not look */
+  danger: number;
   score: number;
 }
 
-function chooseDiscard(ctx: AiCtx, h: HandShape, discards: Extract<Action, { type: 'discard' }>[], profile: Profile, rng: Rng) {
-  // one candidate per kind (jokers, only ever offered as a forced discard, are their own group)
-  const JOKER = -1;
-  const byKind = new Map<Kind, Extract<Action, { type: 'discard' }>>();
+/** Every kind that could be thrown, best first. */
+function scoreDiscards(ctx: AiCtx, h: HandShape, discards: readonly Discard[], profile: Profile): Scored[] {
+  // one candidate per kind (jokers are their own group)
+  const byKind = new Map<Kind, Discard>();
   for (const d of discards) {
     const key = ctx.view.jokerIds.includes(d.tile) ? JOKER : ctx.tiles.kindOf[d.tile]!;
     if (!byKind.has(key)) byKind.set(key, d);
@@ -114,19 +124,24 @@ function chooseDiscard(ctx: AiCtx, h: HandShape, discards: Extract<Action, { typ
   for (const [kind, action] of byKind) {
     const after = kind === JOKER ? { ...h, jokers: h.jokers - 1 } : withoutKind(h, kind);
     const sh = shanten(ctx, after);
-    let score = -sh * 100;
-    if (profile.useUkeire) score += ukeire(ctx, after, sh);
+    const useful = profile.useUkeire ? ukeire(ctx, after, sh) : 0;
+    const danger = profile.useDefense && kind !== JOKER ? discardDanger(ctx, kind) : 0;
+    let score = -sh * 100 + useful;
     if (flushSuit !== null && kind >= 0 && kind < 27 && Math.floor(kind / 9) !== flushSuit) score += 12;
     if (profile.useDefense && threat > 0.4 && kind !== JOKER) {
       // Under Filipino payments a self-draw costs every loser 2H, the same as dealing in, so
       // folding rarely pays. Danger mostly breaks ties; a real fold is kept for hopeless hands.
       const hopeless = sh >= 3 && threat > 0.7;
       const weight = hopeless ? 400 : sh >= 2 ? 40 : sh === 1 ? 12 : 4;
-      score -= discardDanger(ctx, kind) * threat * weight;
+      score -= danger * threat * weight;
     }
-    scored.push({ action, kind, sh, score });
+    scored.push({ action, kind, sh, useful, danger, score });
   }
-  scored.sort((a, b) => b.score - a.score || a.kind - b.kind);
+  return scored.sort((a, b) => b.score - a.score || a.kind - b.kind);
+}
+
+function chooseDiscard(ctx: AiCtx, h: HandShape, discards: readonly Discard[], profile: Profile, rng: Rng): Discard {
+  const scored = scoreDiscards(ctx, h, discards, profile);
   const best = scored[0]!;
   if (profile.useUkeire) {
     if (profile.slip > 0 && rng.next() < profile.slip) {
@@ -152,6 +167,29 @@ function leaningSuit(ctx: AiCtx, h: HandShape): number | null {
   return meldSuits.every((s) => s === suit) ? suit : null;
 }
 
+// ------------------------------------------------------------------ for the coach
+
+/** How the hard player weighs each discard, from what this seat can see. Best first. */
+export function weighDiscards(view: PlayerView, discards: readonly Discard[], rules: RulesConfig): { rows: Scored[]; threat: number } {
+  const ctx = makeCtx(view, rules);
+  return { rows: scoreDiscards(ctx, shapeOf(ctx, view.myHand.concealed, view.myHand.melds), discards, PROFILES.hard), threat: maxThreat(ctx) };
+}
+
+/** How the hard player weighs a claim: the step count as it stands, and after each pung, chow or kang on offer. */
+export function weighClaims(view: PlayerView, legal: readonly Action[], rules: RulesConfig): { now: number; choice: Action; after: { action: Action; sh: number }[] } {
+  const ctx = makeCtx(view, rules);
+  const me = view.myHand;
+  return {
+    now: shanten(ctx, shapeOf(ctx, me.concealed, me.melds)),
+    choice: decideClaim(ctx, legal, PROFILES.hard, NO_LUCK).action, // the hard profile makes no random choice
+    after: legal.flatMap((action) => {
+      const sh = shantenAfterClaim(ctx, action);
+      return sh === null ? [] : [{ action, sh }];
+    }),
+  };
+}
+const NO_LUCK: Rng = createRng('coach');
+
 // ------------------------------------------------------------------ claims
 
 function decideClaim(ctx: AiCtx, legal: readonly Action[], profile: Profile, rng: Rng): Decision {
@@ -161,19 +199,12 @@ function decideClaim(ctx: AiCtx, legal: readonly Action[], profile: Profile, rng
   const me = ctx.view.myHand;
   const now = shapeOf(ctx, me.concealed, me.melds);
   const shNow = shanten(ctx, now);
-  const claimedKind = ctx.tiles.kindOf[claim.tile]!;
 
   let best: { action: Action; sh: number; uk: number } | null = null;
   for (const a of legal) {
-    if (a.type !== 'kang' && a.type !== 'pung' && a.type !== 'chow') continue;
-    const used: TileId[] =
-      a.type === 'chow' ? a.tiles : pickNaturals(ctx, me.concealed, claimedKind, a.type === 'kang' ? 3 : 2);
-    if (used.length === 0) continue;
-    const remaining = me.concealed.filter((t) => !used.includes(t));
-    const meld: Pick<Meld, 'type'> = { type: a.type };
-    const after = shapeOf(ctx, remaining, [...me.melds, meld]);
-    // after a pung/chow we must discard; after a kang we draw a gift instead
-    const sh = a.type === 'kang' ? shanten(ctx, after) : bestDiscardShanten(ctx, after);
+    const after = shapeAfterClaim(ctx, a);
+    if (!after) continue;
+    const sh = claimShanten(ctx, a, after);
     const uk = profile.useUkeire ? bestDiscardUkeire(ctx, after, sh, a.type === 'kang') : 0;
     const helps = a.type === 'kang' ? sh <= shNow : sh < shNow || (!profile.strictClaims && sh === shNow && rng.next() < 0.5);
     if (!helps) continue;
@@ -182,6 +213,23 @@ function decideClaim(ctx: AiCtx, legal: readonly Action[], profile: Profile, rng
     if (!best || sh < best.sh || (sh === best.sh && uk > best.uk)) best = { action: a, sh, uk };
   }
   return best ? { action: best.action, why: `claim ${best.action.type}` } : { action: pass, why: 'pass' };
+}
+
+/** The hand once the claim is made, or null for anything that is not a claim on offer with natural tiles. */
+function shapeAfterClaim(ctx: AiCtx, a: Action): HandShape | null {
+  const claim = ctx.view.claim;
+  if (!claim || (a.type !== 'kang' && a.type !== 'pung' && a.type !== 'chow')) return null;
+  const me = ctx.view.myHand;
+  const used: TileId[] = a.type === 'chow' ? a.tiles : pickNaturals(ctx, me.concealed, ctx.tiles.kindOf[claim.tile]!, a.type === 'kang' ? 3 : 2);
+  if (used.length === 0) return null;
+  const meld: Pick<Meld, 'type'> = { type: a.type };
+  return shapeOf(ctx, me.concealed.filter((t) => !used.includes(t)), [...me.melds, meld]);
+}
+/** After a pung or chow the player must discard; after a kang they draw a gift instead. */
+const claimShanten = (ctx: AiCtx, a: Action, after: HandShape) => (a.type === 'kang' ? shanten(ctx, after) : bestDiscardShanten(ctx, after));
+function shantenAfterClaim(ctx: AiCtx, a: Action): number | null {
+  const after = shapeAfterClaim(ctx, a);
+  return after && claimShanten(ctx, a, after);
 }
 
 /** Live improving tiles after the best discard (or, after a kang, with no discard). */

@@ -96,7 +96,7 @@ function WinBlock({ match, sc, summary }: { match: MatchState; sc: ScoreSummary;
   );
 }
 
-export function ResultModal({ match, onNext, onNewGame }: { match: MatchState; onNext: () => void; onNewGame: () => void }) {
+export function ResultModal({ match, onNext, onNewGame, onReview }: { match: MatchState; onNext: () => void; onNewGame: () => void; /** absent when the hand cannot be reviewed */ onReview?: () => void }) {
   const summary = match.history[match.history.length - 1];
   if (!summary || match.phase === 'playing') return null;
   const handNet = SEATS.map((s) => summary.payments.reduce((n, p) => n + (p.to === s ? p.amount : 0) - (p.from === s ? p.amount : 0), 0));
@@ -130,6 +130,7 @@ export function ResultModal({ match, onNext, onNewGame }: { match: MatchState; o
           </tbody>
         </table>
         <div className="modal__actions">
+          {onReview && <button className="btn btn--ghost" onClick={onReview}>Review my play</button>}
           <button ref={focusNoScroll} className="btn btn--primary" onClick={over ? onNewGame : onNext}>
             {over ? 'New game' : 'Next hand'}
           </button>

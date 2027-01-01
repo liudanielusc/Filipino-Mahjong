@@ -8,13 +8,14 @@ interface Props {
   onContinue: () => void;
   onNewGame: () => void;
   onTutorial: () => void;
+  onPractice: () => void;
   onStats: () => void;
   onRules: () => void;
   /** No saved game and no hands played yet: point new players at the tutorial (QA-15). */
   firstVisit?: boolean;
 }
 
-export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onStats, onRules, firstVisit = false }: Props) {
+export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onPractice, onStats, onRules, firstVisit = false }: Props) {
   return (
     <div className="screen home">
       <div className="home__card">
@@ -36,6 +37,7 @@ export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onStats, 
           <button className={`btn btn--big${saved ? '' : ' btn--primary'}`} onClick={onNewGame}>New game</button>
           <div className="home__row">
             <button className={`btn ${firstVisit ? 'btn--tip' : 'btn--ghost'}`} onClick={onTutorial}>How to play</button>
+            <button className="btn btn--ghost" onClick={onPractice}>Practice</button>
             <button className="btn btn--ghost" onClick={onStats}>Statistics</button>
             <button className="btn btn--ghost" onClick={onRules}>Rules</button>
           </div>

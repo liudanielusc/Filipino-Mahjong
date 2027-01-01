@@ -393,6 +393,31 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 .practice__feedback { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(192, 57, 43, 0.25); }
 .practice__feedback--ok { background: rgba(216, 180, 95, 0.25); color: var(--text); }
 
+/* ---------------------------------------------------------------- practice and review */
+.coach__note { margin-left: auto; color: var(--muted); font-size: 13px; }
+.coach__dots { display: flex; gap: 6px; margin: 4px 0; }
+.coach__dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gold-soft); }
+.coach__dots .ok { background: var(--gold); border-color: var(--gold); }
+.coach__dots .no { background: var(--red); border-color: var(--red); }
+.coach .panel .btn { margin-top: 8px; }
+.coach__own { margin: 6px 0; }
+.coach__rack { display: flex; flex-wrap: wrap; gap: 2px; padding-top: 14px; }
+.coach__ask { margin: 8px 0; font-size: 15px; }
+.coach__answer { margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: rgba(192, 57, 43, 0.28); font-size: 14px; line-height: 1.4; }
+.coach__answer--ok { background: rgba(216, 180, 95, 0.25); }
+.coach__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.seen { display: grid; gap: 4px; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.18); }
+.seen__facts { margin: 0; font-size: 13px; color: var(--muted); }
+.seen__seat { display: grid; grid-template-columns: 78px 1fr; gap: 8px; align-items: center; font-size: 12px; }
+.seen__tiles { display: flex; flex-wrap: wrap; gap: 2px; align-items: flex-end; min-height: 18px; }
+.seen__meld { display: inline-flex; gap: 1px; margin-right: 6px; padding-bottom: 2px; border-bottom: 2px solid var(--gold); }
+.review__list { margin: 0; padding: 0; list-style: none; }
+.review__list li { padding: 6px 0; border-top: 1px solid #eadfc4; font-size: 14px; line-height: 1.4; }
+.review__list p { margin: 6px 0; }
+.review__hand { display: flex; flex-wrap: wrap; gap: 2px; padding: 8px; border-radius: 10px; background: var(--felt); }
+.review__pair { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.review__note { margin: 6px 0; font-size: 13px; color: #5b6b63; }
+
 /* ---------------------------------------------------------------- orientation & motion */
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { transition: none !important; animation: none !important; }
 .rotate-hint { display: none; }

@@ -9,8 +9,12 @@ import { type GameSession, type Levels, clearSession, createSession, loadSession
 import { type Settings, loadLastSetup, loadSettings, saveLastSetup, saveSettings } from '../persistence/settings';
 import type { KeyValueStore } from '../persistence/storage';
 import { type Stats, emptyStats, loadStats, saveStats, updateStats } from '../stats/stats';
+import { type Progress, addHand, dayKey, loadProgress, saveProgress } from '../coach/progress';
+import { type Review, reviewHand } from '../coach/review';
 import { HomeScreen } from './HomeScreen';
 import { useGame } from './game/useGame';
+import { PracticeScreen } from './practice/PracticeScreen';
+import { ReviewModal } from './practice/ReviewModal';
 import { ResultModal } from './result/ResultModal';
 import { RulesOverlay } from './RulesOverlay';
 import { SetupScreen, type SetupResult } from './setup/SetupScreen';
@@ -22,7 +26,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { scenarioSession } from './e2e';
 import './styles.css';
 
-type Screen = 'home' | 'setup' | 'game' | 'stats' | 'tutorial';
+type Screen = 'home' | 'setup' | 'game' | 'stats' | 'tutorial' | 'practice';
 const DEFAULT_LEVELS: Levels = ['medium', 'medium', 'medium', 'medium'];
 
 /** `?seed=` fixes the deal. Only for development and end-to-end test builds (QA-09). */
@@ -35,9 +39,15 @@ function seedFromUrl(): string | null {
   }
 }
 
-function Game({ session, settings, onChange, onMenu, onSettings }: { session: GameSession; settings: Settings; onChange: (s: GameSession) => void; onMenu: (w: 'home' | 'new') => void; onSettings: (s: Settings) => void }) {
+function Game({ session, settings, onChange, onMenu, onPractice, onReviewed, onSettings }: { session: GameSession; settings: Settings; onChange: (s: GameSession) => void; onMenu: (w: 'home' | 'new') => void; onPractice: () => void; onReviewed: (hand: { key: string; review: Review; rules: RulesConfig }) => void; onSettings: (s: Settings) => void }) {
   const game = useGame(session, onChange, settings.speed);
-  const [overlay, setOverlay] = useState<null | 'rules' | 'jokers'>(null);
+  const [overlay, setOverlay] = useState<null | 'rules' | 'jokers' | 'review'>(null);
+  const { match, startedAt, scripted } = game.session;
+  const hands = match.history.length, over = match.phase !== 'playing' && hands > 0 && !scripted;
+  const review = useMemo(() => (over ? reviewHand(match, hands - 1) : null), [over, hands]); // eslint-disable-line react-hooks/exhaustive-deps -- a finished hand does not change
+  useEffect(() => {
+    if (review) onReviewed({ key: `${match.seed}|${startedAt}|${hands}`, review, rules: match.rules });
+  }, [review]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <Table
@@ -47,8 +57,9 @@ function Game({ session, settings, onChange, onMenu, onSettings }: { session: Ga
         onToggleSound={() => onSettings({ ...settings, sound: !settings.sound })}
         onMenu={(w) => (w === 'rules' || w === 'jokers' ? setOverlay(w) : onMenu(w))}
       />
-      <ResultModal match={game.match} onNext={game.nextHand} onNewGame={() => onMenu('new')} />
-      {overlay && <RulesOverlay rules={game.match.rules} onClose={() => setOverlay(null)} {...(overlay === 'jokers' ? { focus: 'jokers' as const } : {})} />}
+      <ResultModal match={game.match} onNext={game.nextHand} onNewGame={() => onMenu('new')} {...(review ? { onReview: () => setOverlay('review') } : {})} />
+      {overlay === 'review' && review && <ReviewModal review={review} match={game.match} onClose={() => setOverlay(null)} onPractice={onPractice} />}
+      {overlay && overlay !== 'review' && <RulesOverlay rules={game.match.rules} onClose={() => setOverlay(null)} {...(overlay === 'jokers' ? { focus: 'jokers' as const } : {})} />}
     </>
   );
 }
@@ -58,6 +69,7 @@ export function App({ store }: { store: KeyValueStore }) {
   const [customPresets, setCustomPresets] = useState<CustomPreset[]>(() => loadCustomPresets(store));
   const [saved, setSaved] = useState<GameSession | null>(() => loadSession(store));
   const [stats, setStats] = useState<Stats>(() => loadStats(store));
+  const [progress, setProgressState] = useState<Progress>(() => loadProgress(store));
   // E2E builds can open the table in an exact scripted position (?scenario=…)
   // the build-time check lets release builds drop the E2E module entirely
   const [scenario] = useState(() => (import.meta.env.DEV || import.meta.env.VITE_E2E === '1' ? scenarioSession(DEFAULT_LEVELS) : null));
@@ -77,6 +89,16 @@ export function App({ store }: { store: KeyValueStore }) {
     setSettingsState(s);
     saveSettings(store, s);
   };
+
+  const setProgress = useCallback(
+    (next: Progress | ((p: Progress) => Progress)) =>
+      setProgressState((prev) => {
+        const p = typeof next === 'function' ? next(prev) : next;
+        if (p !== prev) saveProgress(store, p);
+        return p;
+      }),
+    [store],
+  );
 
   const persist = useCallback(
     (s: GameSession) => {
@@ -130,6 +152,7 @@ export function App({ store }: { store: KeyValueStore }) {
           }}
           onNewGame={() => setScreen('setup')}
           onTutorial={() => setScreen('tutorial')}
+          onPractice={() => setScreen('practice')}
           onStats={() => setScreen('stats')}
           onRules={() => setRulesFor(PINOY_STANDARD)}
           firstVisit={!saved && stats.hands.played === 0}
@@ -149,6 +172,7 @@ export function App({ store }: { store: KeyValueStore }) {
         />
       )}
       {screen === 'tutorial' && <TutorialScreen sound={settings.sound} onExit={() => setScreen('home')} onPlay={() => setScreen('setup')} />}
+      {screen === 'practice' && <PracticeScreen progress={progress} onChange={setProgress} onBack={() => setScreen('home')} />}
       {screen === 'stats' && (
         <StatsScreen
           stats={stats}
@@ -161,7 +185,7 @@ export function App({ store }: { store: KeyValueStore }) {
         />
       )}
       {screen === 'game' && active && (
-        <Game key={`${active.match.seed}|${active.startedAt}`} session={active} settings={settings} onChange={persist} onSettings={setSettings} onMenu={(w) => setScreen(w === 'new' ? 'setup' : 'home')} />
+        <Game key={`${active.match.seed}|${active.startedAt}`} session={active} settings={settings} onChange={persist} onSettings={setSettings} onPractice={() => setScreen('practice')} onReviewed={(hand) => setProgress((p) => addHand(p, { ...hand, day: dayKey() }))} onMenu={(w) => setScreen(w === 'new' ? 'setup' : 'home')} />
       )}
       {rulesFor && <RulesOverlay rules={rulesFor} onClose={() => setRulesFor(null)} />}
       </ErrorBoundary>

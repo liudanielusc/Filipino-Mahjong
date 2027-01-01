@@ -35,6 +35,7 @@ test.describe('damaged storage', () => {
       localStorage.setItem('pinoy-mahjong.session.v1', '{"version":1,"match":{"phase":"playing","hand":{"players":[]}}}');
       localStorage.setItem('pinoy-mahjong.settings.v1', 'not json');
       localStorage.setItem('pinoy-mahjong.stats.v1', '{"version":1,"games":null}');
+      localStorage.setItem('pinoy-mahjong.practice.v1', '{"v":1,"mistakes":[{"id":1}],"daily":7}');
       localStorage.setItem('pinoy-mahjong.presets.v1', '[{"broken":true}]');
     });
     await page.goto('/');
@@ -182,6 +183,30 @@ test.describe('full games', () => {
     await expect(warning).toHaveCount(0);
     await page.getByRole('button', { name: 'Start game' }).click();
     await expect(page.locator('.rack .tile').first()).toBeVisible();
+  });
+
+  test('J23 after a hand the player reads the review, then plays a daily problem', async ({ page }, info) => {
+    longOnly(info.project.name);
+    await startDefaultGame(page, 'e2e-review');
+    await playUntil(page, resultVisible(page));
+    await page.getByRole('button', { name: 'Review my play' }).click();
+    const review = page.getByRole('dialog', { name: 'Hand review' });
+    await expect(review).toContainText(/You and the coach agreed on|You had no choices/);
+    await review.getByRole('button', { name: 'Practice' }).click();
+    await expect(page.getByRole('heading', { name: 'Practice' })).toBeVisible();
+    await page.getByRole('button', { name: 'Start' }).click();
+    await expect(page.getByRole('heading', { name: /Problem 1 of/ })).toBeVisible({ timeout: 60_000 });
+    const tile = page.locator('.coach__rack button.tile:not(.tile--dim)').first();
+    await tile.click();
+    await tile.click();
+    await expect(page.locator('.coach__answer')).toBeVisible();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByRole('heading', { name: /Problem 2 of/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await expect(page.getByText(/^1 of \d done/)).toBeVisible();
+    await page.reload(); // kept on the device
+    await page.getByRole('button', { name: 'Practice' }).click();
+    await expect(page.getByText(/^1 of \d done/)).toBeVisible();
   });
 
   test('J16 sound and motion settings persist', async ({ page }) => {
