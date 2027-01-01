@@ -10,12 +10,15 @@ interface Props {
   onTutorial: () => void;
   onPractice: () => void;
   onStats: () => void;
+  /** Keep score of a game with real tiles. */
+  onScorer: () => void;
+  scoring?: boolean;
   onRules: () => void;
   /** No saved game and no hands played yet: point new players at the tutorial (QA-15). */
   firstVisit?: boolean;
 }
 
-export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onPractice, onStats, onRules, firstVisit = false }: Props) {
+export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onPractice, onStats, onScorer, scoring = false, onRules, firstVisit = false }: Props) {
   return (
     <div className="screen home">
       <div className="home__card">
@@ -40,6 +43,7 @@ export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onPractic
             <button className="btn btn--ghost" onClick={onPractice}>Practice</button>
             <button className="btn btn--ghost" onClick={onStats}>Statistics</button>
             <button className="btn btn--ghost" onClick={onRules}>Rules</button>
+            <button className="btn btn--ghost home__wide" onClick={onScorer}>{scoring ? 'Your real game’s score' : 'Score a real game'}</button>
           </div>
           {firstVisit && <p className="home__hint">New to Filipino mahjong? Start with How to play: a short guided hand.</p>}
         </div>

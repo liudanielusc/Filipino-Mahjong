@@ -21,6 +21,9 @@ React + TypeScript + Vite + Capacitor.
   move gets a hint.
 - **Coach** (`src/coach/`, `src/ui/practice/`): any hand is played again from the match's seed and action log, and the Hard player says what it would
   have done with what you could see. Daily problems come from whole computer-played hands, and your own costly discards come back to play again.
+- **Score a real game** (`src/scorer/`, `src/ui/scorer/`): keeps score for a table playing with real tiles. A win is entered tile by tile, or as the
+  value the table agreed. The app finds the best way to count it under the house rules, says who pays what, tracks the máno, and evens
+  everyone out at the end. Units only: nothing in the app handles money.
 - **Statistics** (`src/stats/`, `StatsScreen.tsx`):
   - games, hands, win rate, self-draw share, discard wins, deal-ins, average per hand and per game;
   - best hand, joker usage, máno win rate and longest streak, winning patterns, average game length;

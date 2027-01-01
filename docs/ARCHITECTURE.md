@@ -258,6 +258,13 @@ seed and action log. `review.ts` asks the Hard player about each discard and cla
 never uses hidden tiles. `drills.ts` finds the daily problems in computer-played hands. `progress.ts` is the practice
 record (`pinoy-mahjong.practice.v1`), separate from saves and statistics.
 
+### Scoring a real game
+
+`src/scorer/win.ts` turns a typed-in win into the same `WinFacts` the scoring engine reads, so a hand scored at a table and a hand
+played in the app are worth the same. `game.ts` stores only names, rules and the hands in order; balances, máno, round and the jai
+alai pot are replayed from them, so undo is removing a hand. `tests/unit/scorer.test.ts` plays whole games in the app, types every
+hand in, and requires identical payments, balances and progression. Saved under `pinoy-mahjong.table.v1`.
+
 ## 11. Phased plan
 
 | Phase | Deliverable | Exit criteria |
