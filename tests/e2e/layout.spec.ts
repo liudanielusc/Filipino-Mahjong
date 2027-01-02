@@ -131,6 +131,9 @@ test('no serious accessibility violations on the main screens', async ({ page },
   await page.goto('/');
   await page.getByRole('button', { name: 'Practice' }).click();
   await check('practice');
+  await page.getByRole('button', { name: 'Ask the coach' }).click();
+  await check('ask the coach');
+  await page.getByRole('button', { name: 'Back' }).click();
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.locator('.coach__rack')).toBeVisible({ timeout: 60_000 });
   await check('problem');

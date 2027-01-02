@@ -5,9 +5,11 @@ import { DAILY_SIZE, DRILL_RULES, type Drill, findDrills } from '../../coach/dri
 import { type Mistake, type Progress, answerDaily, answerMistake, currentStreak, dayKey, dueMistakes, insights, todaysAnswers } from '../../coach/progress';
 import { type DiscardJudgment, discardsOf, judge } from '../../coach/review';
 import type { PlayerView } from '../../engine/view';
+import type { CustomPreset } from '../../persistence/presets';
 import type { RulesConfig } from '../../rules/schema';
 import type { TileId } from '../../rules/tileset';
 import { Tile } from '../tiles/Tile';
+import { AskScreen } from './AskScreen';
 import { SeenTable, tilesOf } from './Position';
 import { HABIT, discardWhy } from './words';
 
@@ -58,9 +60,9 @@ export function Problem({ title, note, view, rules, last, onAnswer, onNext, onSt
   );
 }
 
-type Mode = { kind: 'home' } | { kind: 'daily'; at: number } | { kind: 'mistakes'; list: Mistake[]; at: number };
+type Mode = { kind: 'home' } | { kind: 'ask' } | { kind: 'daily'; at: number } | { kind: 'mistakes'; list: Mistake[]; at: number };
 
-export function PracticeScreen({ progress, onChange, onBack, today = dayKey }: { progress: Progress; onChange: (p: Progress) => void; onBack: () => void; today?: () => string }) {
+export function PracticeScreen({ progress, onChange, onBack, customPresets = [], today = dayKey }: { progress: Progress; customPresets?: CustomPreset[]; onChange: (p: Progress) => void; onBack: () => void; today?: () => string }) {
   const [mode, setMode] = useState<Mode>({ kind: 'home' });
   const [drills, setDrills] = useState<{ day: string; list: Drill[] } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -88,6 +90,7 @@ export function PracticeScreen({ progress, onChange, onBack, today = dayKey }: {
   }, [day, drills, progress]);
 
   const home = () => setMode({ kind: 'home' });
+  if (mode.kind === 'ask') return <AskScreen customPresets={customPresets} onBack={home} />;
   if (mode.kind === 'daily' && drills) {
     const d = drills.list[mode.at];
     if (d) {
@@ -130,6 +133,11 @@ export function PracticeScreen({ progress, onChange, onBack, today = dayKey }: {
             {due.length ? `${plural(due.length, 'position')} from your own games to play again.` : later ? `Nothing to repeat today. ${plural(later, 'position')} will come back in the next days.` : 'Costly discards from your games are kept here, so you can play them again.'}
           </p>
           {due.length > 0 && <button className="btn btn--primary" onClick={() => setMode({ kind: 'mistakes', list: due, at: 0 })}>Play them</button>}
+        </section>
+        <section className="panel">
+          <h2>Any hand</h2>
+          <p className="stats__small">Enter a hand from a real table, or one you are arguing about. The coach says what to throw, what you are waiting for, or whether to take a tile.</p>
+          <button className="btn btn--primary" onClick={() => setMode({ kind: 'ask' })}>Ask the coach</button>
         </section>
         <section className="panel">
           <h2>Your play</h2>

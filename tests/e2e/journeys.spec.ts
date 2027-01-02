@@ -242,6 +242,25 @@ test.describe('full games', () => {
     await expect(page.getByRole('heading', { name: 'Score a real game' })).toBeVisible();
   });
 
+  test('J25 any hand can be put to the coach: what it waits for, a thrown tile, and what to throw', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Practice' }).click();
+    await page.getByRole('button', { name: 'Ask the coach' }).click();
+    await page.getByLabel('Rules').selectOption('classicNoJoker');
+    const add = async (t: string) => page.getByRole('button', { name: `Add ${t}` }).click();
+    for (const t of [...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `${n} Characters`), '2 Dots', '3 Dots', '4 Dots', '6 Bamboo', '7 Bamboo', '9 Dots', '9 Dots']) await add(t);
+    await expect(page.getByText('You are ready.')).toBeVisible();
+    await expect(page.getByRole('table', { name: 'What wins' }).getByRole('row')).toHaveCount(3);
+    await page.getByRole('button', { name: 'Just thrown' }).click();
+    await add('8 Bamboo');
+    await expect(page.getByText('Tódas! That tile wins.')).toBeVisible();
+    await page.getByRole('button', { name: 'Take it out', exact: true }).click();
+    await add('1 Bamboo');
+    await expect(page.getByText('Throw 1 Bamboo.')).toBeVisible();
+    await page.getByRole('button', { name: 'Throw it and see what I wait for' }).click();
+    await expect(page.getByText('You are ready.')).toBeVisible();
+  });
+
   test('J16 sound and motion settings persist', async ({ page }) => {
     await startDefaultGame(page, 'e2e-sound');
     await page.getByRole('button', { name: 'Sound on' }).click();

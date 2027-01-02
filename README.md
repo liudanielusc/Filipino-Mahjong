@@ -21,6 +21,9 @@ React + TypeScript + Vite + Capacitor.
   move gets a hint.
 - **Coach** (`src/coach/`, `src/ui/practice/`): any hand is played again from the match's seed and action log, and the Hard player says what it would
   have done with what you could see. Daily problems come from whole computer-played hands, and your own costly discards come back to play again.
+- **Ask the coach** (`src/coach/ask.ts`, `src/ui/practice/AskScreen.tsx`): any hand, entered tile by tile, under any ruleset. It says what to throw, what
+  the hand waits for with the odds and what each tile would be worth, or whether to take a tile someone threw. The tiles become a normal seat view, so the
+  answer is the one the same hand would get at the app's own table. Nothing entered is saved.
 - **Score a real game** (`src/scorer/`, `src/ui/scorer/`): keeps score for a table playing with real tiles. A win is entered tile by tile, or as the
   value the table agreed. The app finds the best way to count it under the house rules, says who pays what, tracks the máno, and evens
   everyone out at the end. Units only: nothing in the app handles money.

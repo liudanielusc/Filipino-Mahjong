@@ -204,7 +204,7 @@ export function App({ store }: { store: KeyValueStore }) {
         />
       )}
       {screen === 'tutorial' && <TutorialScreen sound={settings.sound} onExit={() => setScreen('home')} onPlay={() => setScreen('setup')} />}
-      {screen === 'practice' && <PracticeScreen progress={progress} onChange={setProgress} onBack={() => setScreen('home')} />}
+      {screen === 'practice' && <PracticeScreen customPresets={customPresets} progress={progress} onChange={setProgress} onBack={() => setScreen('home')} />}
       {screen === 'scorer' && <ScorerScreen game={table} customPresets={customPresets} onChange={setTable} onBack={() => setScreen('home')} />}
       {screen === 'together' && RELAY && (
         // an invitation to another table wins over the one this phone was at
