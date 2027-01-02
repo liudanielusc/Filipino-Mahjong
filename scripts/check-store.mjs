@@ -2,7 +2,7 @@
 //   node scripts/check-store.mjs            check (also fails if the kit is out of date)
 //   node scripts/check-store.mjs --write    regenerate the kit
 //   node scripts/check-store.mjs --online   also check that the public URLs load and the name is not taken
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const problems = [];
 const need = (ok, msg) => ok || problems.push(msg);
@@ -26,22 +26,8 @@ need(brand.includes(`APP_NAME = '${meta.name}'`), 'store name and src/brand.ts A
 const label = /APP_SHORT_NAME = '([^']+)'/.exec(brand)?.[1];
 need(new RegExp(`<key>CFBundleDisplayName</key>\\s*<string>${label}</string>`).test(readFileSync('ios/App/App/Info.plist', 'utf8')), 'icon label in Info.plist and src/brand.ts differ');
 
-// Apple's accepted landscape sizes for the sets we upload
-const SETS = { 'iphone-medium': [2622, 1206], 'iphone-large': [2868, 1320], 'iphone-duo-outer': [2034, 1398], 'iphone-duo-inner': [2853, 2007] };
-const SHOTS = [
-  ['01-table.png', 'a hand in progress, one tile lifted'], ['02-claim.png', 'claiming a discard'], ['03-result.png', 'a winning hand with its score'],
-  ['04-setup.png', 'rule sets and house rules'], ['05-tutorial.png', 'a practice lesson'], ['06-home.png', 'the main menu'],
-];
-for (const [set, [w, h]] of Object.entries(SETS)) {
-  const dir = `store/screenshots/${set}`;
-  need(existsSync(dir) && readdirSync(dir).filter((f) => f.endsWith('.png')).length === SHOTS.length, `${dir}: expected ${SHOTS.length} PNGs`);
-  for (const [f] of SHOTS) {
-    if (!existsSync(`${dir}/${f}`)) continue;
-    const b = readFileSync(`${dir}/${f}`);
-    need(b.readUInt32BE(16) === w && b.readUInt32BE(20) === h, `${dir}/${f}: ${b.readUInt32BE(16)} x ${b.readUInt32BE(20)}, expected ${w} x ${h}`);
-    need(b[25] === 2, `${dir}/${f}: has an alpha channel (run scripts/flatten-screenshots.py)`);
-  }
-}
+// The pictures, their sizes and the features behind them are checked by scripts/store/check.mjs; the kit only lists them
+const SHOTS = JSON.parse(readFileSync('store/store.json', 'utf8')).shots.map((x) => [`${x.file}.jpg`, x.title.replaceAll('*', '')]);
 
 const block = (k) => `\`\`\`text\n${meta[k]}\n\`\`\``;
 const kit = lf(readFileSync('store/launch-kit.template.md', 'utf8')).replace(/\{\{(\w+)(?::(\w+))?\}\}/g, (all, k, how) => {

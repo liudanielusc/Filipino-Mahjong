@@ -1,36 +1,46 @@
-name: Store screenshots (manual)
+name: Store pictures
 
-# Renders the App Store iPhone screenshot sets (landscape, sizes in playwright.store.config.ts) in WebKit, the engine behind the iOS web
-# view, on macOS so tile glyphs use the iPhone's system fonts. Manual only. Output: the `store-screenshots`
-# artifact (commit the PNGs to store/screenshots/). Free on a public repository.
+# Takes the App Store pictures (landscape, sizes in playwright.store.config.ts) in WebKit, the engine behind the iOS web view, on macOS
+# so text and tile glyphs use the iPhone's system fonts. Then frames them with the headlines in store/store.json and commits them to the
+# branch. See store/README.md. Free on a public repository.
 on:
   workflow_dispatch:
+  push:
+    branches: ['store/**']
+
+concurrency:
+  group: store-pictures-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   shots:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
+      - name: Not on main (pictures arrive through a pull request)
+        if: github.ref_name == 'main'
+        run: echo "::error::Run this on a branch" && exit 1
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
       - name: Install
         run: npm ci && npx playwright install webkit
-      - name: Render screenshots
+      - name: Take the pictures
         run: npx playwright test -c playwright.store.config.ts
         env:
           CI: '1'
-      - name: Remove the alpha channel and check sizes
-        run: python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install pillow && "$RUNNER_TEMP/v/bin/python" scripts/flatten-screenshots.py && node scripts/check-store.mjs
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: store-screenshots
-          path: store/screenshots/
-          retention-days: 14
+      - name: Frame them
+        run: node scripts/store/frame.mjs
+      - name: Commit them to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A store/screenshots
+          git diff --cached --quiet && echo "No picture changed" && exit 0
+          git commit -qm "Store pictures"
+          git push

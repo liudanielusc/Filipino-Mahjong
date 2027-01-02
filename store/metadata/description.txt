@@ -1,15 +1,24 @@
-Todas! is the traditional Filipino tile game on your iPhone: a strategy game of sets, timing and reading the table. Hold 16 tiles, race to complete five sets and a pair, and collect flowers along the way. Claim a chow, pung or kang, declare a secret or a sagása, and win by tódas or búnot.
+Filipino mahjong the way it is played at home: 16 tiles, flowers, a flipped joker, and the máno keeping the deal. Play it on your iPhone, learn it from a coach, or let the app keep score at a real table.
 
-• Filipino rules: winds and dragons count as flowers, a joker is turned up each hand, the máno keeps the deal, and ambitions such as escalera and siete pares score extra.
+PLAY
+• Three computer opponents at Easy, Medium or Hard. They play by the same rules as you and never see your tiles.
+• Race to five sets and a pair. Claim a chow, pung or kang, declare a secret or a sagása, and win by tódas or búnot.
+• Winds and dragons count as flowers, and ambitions such as escalera and siete pares score extra.
 
-• Your house rules: play without the joker, choose the scoring table, game length, siete pares, kang and máno rules, or play Visayan style with winds and dragons in the hand. Save your own presets.
+SCORE A REAL GAME
+• Playing with real tiles? Enter the winning hand tile by tile. The app finds the best way to count it under your house rules, says who pays what, and keeps track of the máno.
+• Tournament night: seats and rounds for 8 to 32 players, standings as you go, and a last table for the best four.
 
-• Three computer opponents at Easy, Medium or Hard. They play by the same rules you do and never see your tiles.
+LEARN
+• An interactive tutorial that lets you play a guided hand.
+• Ask the coach about any hand, even one from a real table: what to throw, what you are waiting for, and your odds.
+• Daily problems, a review after your hands, and your own mistakes to play again until you get them right.
 
-• Learn as you play: an interactive tutorial, a rules page that matches your settings, and a clear breakdown of every winning hand.
+YOUR HOUSE RULES
+• Play without the joker, choose the scoring table, game length, siete pares, kang and máno rules, or play Visayan style with winds and dragons in the hand. Save your own presets.
+• A rules page that always matches your settings, and a clear breakdown of every winning hand.
 
-• Statistics, sound and haptics.
-
-• Works completely offline. No ads, no accounts, no data collection.
+NO STRINGS
+• Works completely offline. No ads, no accounts, no data collection. Names and scores you enter stay on your iPhone.
 
 Scores are game points only. There is no betting, no money and nothing to buy.

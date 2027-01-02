@@ -44,7 +44,7 @@ jobs:
       - name: Native sync (Capacitor iOS)
         run: npx cap sync ios
       - name: iOS configuration gate
-        run: node scripts/check-mobile-config.mjs && node scripts/check-store.mjs
+        run: node scripts/check-mobile-config.mjs && node scripts/store/check.mjs && node scripts/check-store.mjs
 
   e2e:
     name: End-to-end journeys (Chromium, iPhone viewports)
