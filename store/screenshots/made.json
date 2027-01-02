@@ -1,0 +1,14 @@
+{
+ "made": "2027-01-02",
+ "screens": {
+  "src/ui/table/Table.tsx": "903ae7fce47f",
+  "src/ui/table/ActionBar.tsx": "8efca71a466e",
+  "src/ui/scorer/ScorerScreen.tsx": "bfc0e6b54ba6",
+  "src/ui/scorer/WinForm.tsx": "a8ff0cd425ba",
+  "src/ui/practice/AskScreen.tsx": "a25e3aa168cf",
+  "src/ui/result/ResultModal.tsx": "ca34b560b637",
+  "src/ui/tourney/TourneyScreen.tsx": "2c99f4766a1e",
+  "src/ui/setup/SetupScreen.tsx": "b0130b324fc5",
+  "src/ui/tutorial/TutorialScreen.tsx": "a9191c94c893"
+ }
+}

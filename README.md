@@ -13,6 +13,8 @@ Decisions D1–D6 were approved on 2026-11-23: jokers on by default (flipped jok
 Family ¼-unit payout table, East-only games by default, siete pares with a chow or a pung, a landscape table, and
 React + TypeScript + Vite + Capacitor.
 
+The App Store page (texts, pictures, icon) lives in [`store/`](store/README.md) and changes with every feature.
+
 ## Status
 
 **Phase 8 (polish and iOS shell) is done, except the on-device test.**
