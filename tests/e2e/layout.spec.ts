@@ -140,6 +140,15 @@ test('no serious accessibility violations on the main screens', async ({ page },
   await page.goto('/');
   await page.getByRole('button', { name: 'Score a real game' }).click();
   await check('scorer start');
+  await page.getByRole('button', { name: 'Tournament night' }).click();
+  await check('tournament start');
+  await page.getByLabel('One name on each line').fill('Ana\nBen\nCora\nDado\nEli\nFe\nGio\nHana');
+  await page.getByRole('button', { name: 'Draw the seats' }).click();
+  await check('tournament round');
+  await page.getByRole('button', { name: 'End the night' }).click();
+  await page.getByRole('button', { name: 'Clear the night' }).click();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Score a real game' }).click();
   await page.getByRole('button', { name: 'Start scoring' }).click();
   await check('score sheet');
   await page.getByRole('button', { name: 'Someone won' }).click();

@@ -261,6 +261,45 @@ test.describe('full games', () => {
     await expect(page.getByText('You are ready.')).toBeVisible();
   });
 
+  test('J26 a tournament night: seats for eight, one table typed in and one scored by hand, then the finals', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Score a real game' }).click();
+    await page.getByRole('button', { name: 'Tournament night' }).click();
+    await page.getByLabel('One name on each line').fill('Ana\nBen\nCora\nDado\nEli\nFe\nGio');
+    await expect(page.getByRole('button', { name: 'Draw the seats' })).toBeDisabled();
+    await page.getByLabel('One name on each line').fill('Ana\nBen\nCora\nDado\nEli\nFe\nGio\nHana');
+    await page.getByLabel('Rounds').selectOption('2');
+    await page.getByRole('button', { name: 'Draw the seats' }).click();
+    const one = page.getByRole('region', { name: 'Table 1' }), two = page.getByRole('region', { name: 'Table 2' });
+    const typeIn = async (table: typeof one) => {
+      await table.getByRole('button', { name: 'Enter the scores' }).click();
+      const boxes = page.getByRole('textbox');
+      await boxes.nth(0).fill('10');
+      await boxes.nth(1).fill('-3.5');
+      await boxes.nth(2).fill('-2');
+      await page.getByRole('button', { name: 'Save the scores' }).click();
+    };
+    await typeIn(one);
+    await expect(one).toContainText('−4½');
+    await two.getByRole('button', { name: 'Score hand by hand' }).click();
+    await page.getByRole('button', { name: 'Kang, secret, flowers' }).click();
+    await page.getByRole('button', { name: /^Secret/ }).click();
+    await page.reload(); // kept on the device, mid-hand
+    await page.getByRole('button', { name: 'Your tournament night' }).click();
+    await two.getByRole('button', { name: /^Score sheet/ }).click();
+    await page.getByRole('button', { name: 'End the game' }).click();
+    await page.getByRole('button', { name: 'Use these scores' }).click();
+    await page.getByRole('button', { name: 'Seat the finals' }).click();
+    await expect(page.getByText('table 1 plays for first place')).toBeVisible();
+    await typeIn(one);
+    await typeIn(two);
+    await expect(page.getByText(/wins the night|share first place/)).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Standings' }).getByRole('row')).toHaveCount(9);
+    await page.getByRole('button', { name: 'End the night' }).click();
+    await page.getByRole('button', { name: 'Clear the night' }).click();
+    await expect(page.getByRole('heading', { name: 'Tournament night' })).toBeVisible();
+  });
+
   test('J16 sound and motion settings persist', async ({ page }) => {
     await startDefaultGame(page, 'e2e-sound');
     await page.getByRole('button', { name: 'Sound on' }).click();

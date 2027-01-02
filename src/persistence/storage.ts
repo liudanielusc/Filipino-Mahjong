@@ -20,6 +20,7 @@ export const STORAGE_KEYS = {
   practice: 'pinoy-mahjong.practice.v1',
   table: 'pinoy-mahjong.table.v1',
   room: 'pinoy-mahjong.room.v1',
+  tourney: 'pinoy-mahjong.tourney.v1',
 } as const;
 
 export function memoryStore(initial: Record<string, string> = {}): KeyValueStore {

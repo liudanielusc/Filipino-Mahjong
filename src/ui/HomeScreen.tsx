@@ -13,6 +13,8 @@ interface Props {
   /** Keep score of a game with real tiles. */
   onScorer: () => void;
   scoring?: boolean;
+  /** A tournament night is under way. */
+  onTourney?: (() => void) | undefined;
   /** Absent in builds without shared tables. */
   onTogether?: (() => void) | undefined;
   /** This device already belongs to a shared table. */
@@ -22,7 +24,7 @@ interface Props {
   firstVisit?: boolean;
 }
 
-export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onPractice, onStats, onScorer, scoring = false, onTogether, seated = false, onRules, firstVisit = false }: Props) {
+export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onPractice, onStats, onScorer, scoring = false, onTourney, onTogether, seated = false, onRules, firstVisit = false }: Props) {
   return (
     <div className="screen home">
       <div className="home__card">
@@ -43,6 +45,7 @@ export function HomeScreen({ saved, onContinue, onNewGame, onTutorial, onPractic
           )}
           <button className={`btn btn--big${saved ? '' : ' btn--primary'}`} onClick={onNewGame}>New game</button>
           {onTogether && <button className="btn" onClick={onTogether}>{seated ? 'Back to your shared table' : 'Play together'}</button>}
+          {onTourney && <button className="btn" onClick={onTourney}>Your tournament night</button>}
           <div className="home__row">
             <button className={`btn ${firstVisit ? 'btn--tip' : 'btn--ghost'}`} onClick={onTutorial}>How to play</button>
             <button className="btn btn--ghost" onClick={onPractice}>Practice</button>
