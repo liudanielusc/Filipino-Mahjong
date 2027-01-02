@@ -10,3 +10,4 @@ test-results/
 qa-artifacts/
 coverage/
 test-results-store/
+dist-table/

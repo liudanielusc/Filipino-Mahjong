@@ -265,6 +265,21 @@ played in the app are worth the same. `game.ts` stores only names, rules and the
 alai pot are replayed from them, so undo is removing a hand. `tests/unit/scorer.test.ts` plays whole games in the app, types every
 hand in, and requires identical payments, balances and progression. Saved under `pinoy-mahjong.table.v1`.
 
+### Playing together
+
+Four people can share a table, each on their own phone. `src/room/` holds it, on top of the engine and without touching it:
+
+- `table.ts`: a `Room` is seats, rules and one `MatchState`, as plain JSON with pure functions. The phone that opened the table
+  owns it. Empty seats, and people whose connection dropped, are played by the AI.
+- `view.ts`: what another phone receives. `matchFor(match, seat)` is a `MatchState` turned so the player is seat 0, with other
+  hands, secret kangs, the wall, the seed, the log and other players' claim options removed. The table screen draws it unchanged.
+- `host.ts`, `guest.ts`: the two ends. A guest sends a wish; the host finds the matching entry in `legalActions` and plays that.
+- `link.ts`: a WebSocket that reconnects. `relay/` is the server that forwards messages; it is not aware of the game.
+
+The host's phone holds the whole game, so its owner could in principle look. That is fair among friends and family; public
+matches between strangers would need the same `Room` to run on a server. The relay is set at build time (`VITE_RELAY_URL`);
+without it the feature and every network permission are absent. See `relay/README.md`.
+
 ## 11. Phased plan
 
 | Phase | Deliverable | Exit criteria |

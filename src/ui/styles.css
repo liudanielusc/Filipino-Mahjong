@@ -462,3 +462,12 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 .scorer__pays li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
 .scorer .row input[type='number'] { width: 76px; }
 .scorer .neg { color: #ffb4a6; }
+
+/* ---------------------------------------------------------------- playing together */
+.together__name { max-width: 420px; }
+.together__code output { display: block; margin: 6px 0; font-size: 34px; font-weight: 800; letter-spacing: 0.18em; color: var(--gold); user-select: all; }
+.together__link { overflow-wrap: anywhere; user-select: all; }
+.together__seats { display: grid; gap: 6px; margin: 8px 0; padding: 0; list-style: none; }
+.together__seats li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; min-height: 36px; padding: 2px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.16); }
+.together__seat--person { box-shadow: inset 3px 0 0 var(--gold); }
+.result__wait { align-self: center; font-size: 14px; }

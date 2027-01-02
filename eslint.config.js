@@ -6,7 +6,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist/', 'dist-e2e/', 'ios/', 'node_modules/', 'coverage/', 'playwright-report/', 'test-results/', 'qa-artifacts/'] },
+  { ignores: ['dist/', 'dist-e2e/', 'dist-table/', 'ios/', 'node_modules/', 'coverage/', 'playwright-report/', 'test-results/', 'qa-artifacts/'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -21,7 +21,7 @@ export default tseslint.config(
   },
   {
     // the engine, rules, solver, scoring and AI must stay UI-free so they run in tests and on any platform
-    files: ['src/engine/**', 'src/rules/**', 'src/solver/**', 'src/scoring/**', 'src/ai/**', 'src/stats/**', 'src/tutorial/**'],
+    files: ['src/engine/**', 'src/rules/**', 'src/solver/**', 'src/scoring/**', 'src/ai/**', 'src/stats/**', 'src/tutorial/**', 'src/room/**'],
     rules: {
       'no-restricted-imports': ['error', { patterns: [{ group: ['react', 'react-dom', '**/ui/**'], message: 'Engine code must not depend on the UI.' }] }],
     },
@@ -29,6 +29,10 @@ export default tseslint.config(
   {
     files: ['**/*.{js,mjs}'],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    files: ['relay/cloudflare.mjs'],
+    languageOptions: { globals: { WebSocketPair: 'readonly', Response: 'readonly' } },
   },
   {
     files: ['tests/**', 'scripts/**'],

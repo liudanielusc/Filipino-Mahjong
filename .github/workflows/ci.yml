@@ -65,6 +65,15 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Journeys, layout and accessibility
         run: npx playwright test
+      - name: Pictures of every critical screen
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: screens
+          path: |
+            qa-artifacts/iphone-14
+            qa-artifacts/iphone-se
+          retention-days: 14
       - name: Report on failure
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

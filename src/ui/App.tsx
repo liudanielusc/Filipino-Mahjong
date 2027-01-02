@@ -12,6 +12,8 @@ import { type Stats, emptyStats, loadStats, saveStats, updateStats } from '../st
 import { type Progress, addHand, dayKey, loadProgress, saveProgress } from '../coach/progress';
 import { type Review, reviewHand } from '../coach/review';
 import { type TableGame, loadGame, saveGame } from '../scorer/game';
+import { isCode, readCode, relayUrl } from '../room/link';
+import { type SavedRoom, loadRoom, saveRoom } from '../room/saved';
 import { HomeScreen } from './HomeScreen';
 import { useGame } from './game/useGame';
 import { PracticeScreen } from './practice/PracticeScreen';
@@ -21,6 +23,7 @@ import { RulesOverlay } from './RulesOverlay';
 import { ScorerScreen } from './scorer/ScorerScreen';
 import { SetupScreen, type SetupResult } from './setup/SetupScreen';
 import { StatsScreen } from './StatsScreen';
+import { TogetherScreen } from './together/TogetherScreen';
 import { Table } from './table/Table';
 import { TutorialScreen } from './tutorial/TutorialScreen';
 import { unlockAudio } from './feedback/sound';
@@ -28,7 +31,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { scenarioSession } from './e2e';
 import './styles.css';
 
-type Screen = 'home' | 'setup' | 'game' | 'stats' | 'tutorial' | 'practice' | 'scorer';
+type Screen = 'home' | 'setup' | 'game' | 'stats' | 'tutorial' | 'practice' | 'scorer' | 'together';
 const DEFAULT_LEVELS: Levels = ['medium', 'medium', 'medium', 'medium'];
 
 /** `?seed=` fixes the deal. Only for development and end-to-end test builds (QA-09). */
@@ -39,6 +42,16 @@ function seedFromUrl(): string | null {
   } catch {
     return null;
   }
+}
+
+/** Where shared tables live, or null: then the app has no trace of them and stays offline. */
+const RELAY = relayUrl();
+
+/** An invitation link opens the app with ?table=CODE. */
+function invitation(): string | undefined {
+  if (!RELAY) return undefined;
+  const code = readCode(window.location.search);
+  return window.location.search.includes('table=') && isCode(code) ? code : undefined;
 }
 
 function Game({ session, settings, onChange, onMenu, onPractice, onReviewed, onSettings }: { session: GameSession; settings: Settings; onChange: (s: GameSession) => void; onMenu: (w: 'home' | 'new') => void; onPractice: () => void; onReviewed: (hand: { key: string; review: Review; rules: RulesConfig }) => void; onSettings: (s: Settings) => void }) {
@@ -77,7 +90,9 @@ export function App({ store }: { store: KeyValueStore }) {
   // the build-time check lets release builds drop the E2E module entirely
   const [scenario] = useState(() => (import.meta.env.DEV || import.meta.env.VITE_E2E === '1' ? scenarioSession(DEFAULT_LEVELS) : null));
   const [active, setActive] = useState<GameSession | null>(scenario);
-  const [screen, setScreen] = useState<Screen>(scenario ? 'game' : 'home');
+  const [room, setRoomState] = useState<SavedRoom | null>(() => (RELAY ? loadRoom(store) : null));
+  const [invited] = useState(invitation);
+  const [screen, setScreen] = useState<Screen>(scenario ? 'game' : invited ? 'together' : 'home');
   const [rulesFor, setRulesFor] = useState<RulesConfig | null>(null);
   const last = useMemo(() => loadLastSetup(store), [store]);
 
@@ -106,6 +121,11 @@ export function App({ store }: { store: KeyValueStore }) {
   const setTable = (g: TableGame | null) => {
     setTableState(g);
     saveGame(store, g);
+  };
+
+  const setRoom = (r: SavedRoom | null) => {
+    setRoomState(r);
+    saveRoom(store, r);
   };
 
   const persist = useCallback(
@@ -164,6 +184,8 @@ export function App({ store }: { store: KeyValueStore }) {
           onStats={() => setScreen('stats')}
           onScorer={() => setScreen('scorer')}
           scoring={table !== null}
+          onTogether={RELAY ? () => setScreen('together') : undefined}
+          seated={room !== null}
           onRules={() => setRulesFor(PINOY_STANDARD)}
           firstVisit={!saved && stats.hands.played === 0}
         />
@@ -184,6 +206,20 @@ export function App({ store }: { store: KeyValueStore }) {
       {screen === 'tutorial' && <TutorialScreen sound={settings.sound} onExit={() => setScreen('home')} onPlay={() => setScreen('setup')} />}
       {screen === 'practice' && <PracticeScreen progress={progress} onChange={setProgress} onBack={() => setScreen('home')} />}
       {screen === 'scorer' && <ScorerScreen game={table} customPresets={customPresets} onChange={setTable} onBack={() => setScreen('home')} />}
+      {screen === 'together' && RELAY && (
+        // an invitation to another table wins over the one this phone was at
+        <TogetherScreen
+          url={RELAY}
+          saved={invited && room?.code !== invited ? null : room}
+          invited={invited}
+          customPresets={customPresets}
+          settings={settings}
+          onSettings={setSettings}
+          onSave={setRoom}
+          onBack={() => setScreen('home')}
+          seed={() => seedFromUrl() ?? `table-${Date.now().toString(36)}`}
+        />
+      )}
       {screen === 'stats' && (
         <StatsScreen
           stats={stats}

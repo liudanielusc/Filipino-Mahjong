@@ -6,7 +6,8 @@ import { SEATS, type Seat } from '../../engine/seating';
 import type { PairPart, SetPart } from '../../solver/solver';
 import { INSTANT_LABELS } from '../../rules/labels';
 import type { InstantId } from '../../rules/schema';
-import { METHOD_LABEL, SEAT_NAMES, kindName, signedUnits, units } from '../format';
+import { METHOD_LABEL, kindName, signedUnits, units } from '../format';
+import { useSeatNames } from '../names';
 import { Tile } from '../tiles/Tile';
 import { useTiles } from '../table/pieces';
 
@@ -40,15 +41,16 @@ const pairGroup =(p: PairPart): SetPart => ({ type: 'pung', kinds: [p.kind, p.ki
 
 function WinBlock({ match, sc, summary }: { match: MatchState; sc: ScoreSummary; summary: HandSummary }) {
   const { kind } = useTiles(match);
+  const names = useSeatNames();
   const winKind = kind(sc.winningTile);
   const jokerKind = match.hand.joker.kind;
   const received = summary.payments.filter((p) => p.reason === 'win' && p.to === sc.seat);
   return (
     <div className="result__win">
       <h2>
-        {SEAT_NAMES[sc.seat]} {sc.seat === 0 ? 'win' : 'wins'} — {METHOD_LABEL[sc.method]}
+        {names[sc.seat]} {sc.seat === 0 ? 'win' : 'wins'} — {METHOD_LABEL[sc.method]}
         {sc.from !== undefined && (
-          <span className="result__from"> on {sc.from === 0 ? 'your' : `${SEAT_NAMES[sc.from]}’s`} {sc.method === 'robbedSagasa' ? 'sagása' : 'discard'}</span>
+          <span className="result__from"> on {sc.from === 0 ? 'your' : `${names[sc.from]}’s`} {sc.method === 'robbedSagasa' ? 'sagása' : 'discard'}</span>
         )}
       </h2>
       <div className="result__hand" aria-label="Winning hand">
@@ -87,7 +89,7 @@ function WinBlock({ match, sc, summary }: { match: MatchState; sc: ScoreSummary;
       <ul className="result__payers">
         {received.map((p) => (
           <li key={p.from}>
-            {SEAT_NAMES[p.from]} {p.from === 0 ? 'pay' : 'pays'} <strong>{units(p.amount)}</strong>
+            {names[p.from]} {p.from === 0 ? 'pay' : 'pays'} <strong>{units(p.amount)}</strong>
             {p.from === sc.from ? ' (discarder)' : ''}
           </li>
         ))}
@@ -96,7 +98,8 @@ function WinBlock({ match, sc, summary }: { match: MatchState; sc: ScoreSummary;
   );
 }
 
-export function ResultModal({ match, onNext, onNewGame, onReview }: { match: MatchState; onNext: () => void; onNewGame: () => void; /** absent when the hand cannot be reviewed */ onReview?: () => void }) {
+export function ResultModal({ match, onNext, onNewGame, onReview, newGameLabel = 'New game' }: { match: MatchState; /** a note instead of a button when someone else deals */ onNext: (() => void) | string; onNewGame: () => void; newGameLabel?: string; /** absent when the hand cannot be reviewed */ onReview?: () => void }) {
+  const names = useSeatNames();
   const summary = match.history[match.history.length - 1];
   if (!summary || match.phase === 'playing') return null;
   const handNet = SEATS.map((s) => summary.payments.reduce((n, p) => n + (p.to === s ? p.amount : 0) - (p.from === s ? p.amount : 0), 0));
@@ -104,7 +107,7 @@ export function ResultModal({ match, onNext, onNewGame, onReview }: { match: Mat
   const instantLines = [...new Set(instants.map((p) => `${p.to}|${p.reason}`))].map((k) => {
     const [to, reason] = k.split('|') as [string, InstantId];
     const total = instants.filter((p) => String(p.to) === to && p.reason === reason).reduce((n, p) => n + p.amount, 0);
-    return `${SEAT_NAMES[Number(to) as Seat]}: ${INSTANT_LABELS[reason]?.name ?? reason} (+${units(total)})`;
+    return `${names[Number(to) as Seat]}: ${INSTANT_LABELS[reason]?.name ?? reason} (+${units(total)})`;
   });
   const over = match.phase === 'matchOver';
   const ranking = [...SEATS].sort((a, b) => match.balances[b]! - match.balances[a]!);
@@ -122,7 +125,7 @@ export function ResultModal({ match, onNext, onNewGame, onReview }: { match: Mat
           <tbody>
             {(over ? ranking : SEATS).map((s) => (
               <tr key={s}>
-                <td>{SEAT_NAMES[s]}</td>
+                <td>{names[s]}</td>
                 <td className={`num${handNet[s]! < 0 ? ' neg' : ''}`}>{signedUnits(handNet[s]!)}</td>
                 <td className={`num${match.balances[s]! < 0 ? ' neg' : ''}`}>{units(match.balances[s]!)}</td>
               </tr>
@@ -131,9 +134,13 @@ export function ResultModal({ match, onNext, onNewGame, onReview }: { match: Mat
         </table>
         <div className="modal__actions">
           {onReview && <button className="btn btn--ghost" onClick={onReview}>Review my play</button>}
-          <button ref={focusNoScroll} className="btn btn--primary" onClick={over ? onNewGame : onNext}>
-            {over ? 'New game' : 'Next hand'}
-          </button>
+          {!over && typeof onNext === 'string' ? (
+            <span className="result__wait" role="status">{onNext}</span>
+          ) : (
+            <button ref={focusNoScroll} className="btn btn--primary" onClick={over || typeof onNext === 'string' ? onNewGame : onNext}>
+              {over ? newGameLabel : 'Next hand'}
+            </button>
+          )}
         </div>
       </div>
     </div>

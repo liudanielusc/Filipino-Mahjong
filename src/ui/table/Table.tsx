@@ -14,8 +14,12 @@ import { play } from '../feedback/sound';
 
 const LEVEL_LABEL: Record<Difficulty, string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 
-export function Table({ game, levels, sound, onToggleSound, onMenu }: { game: GameApi; levels: readonly Difficulty[]; sound: boolean; onToggleSound: () => void; onMenu: (what: 'rules' | 'jokers' | 'new' | 'home') => void }) {
+export type Playable = Pick<GameApi, 'match' | 'legal' | 'thinking' | 'act' | 'error'>;
+
+/** `levels` labels each seat: a difficulty for the computer, or any short note (a shared table says who is a person). */
+export function Table({ game, levels, sound, onToggleSound, onMenu, shared = false }: { game: Playable; levels: readonly string[]; shared?: boolean; sound: boolean; onToggleSound: () => void; onMenu: (what: 'rules' | 'jokers' | 'new' | 'home') => void }) {
   const { match, legal, thinking, act, error } = game;
+  const label = (s: 1 | 2 | 3) => LEVEL_LABEL[levels[s] as Difficulty] ?? levels[s]!;
   const announcement = useFeedback(match, sound);
   const [picked, setSelected] = useState<TileId | null>(null);
   const [preview, setPreview] = useState<TileId[]>([]);
@@ -41,18 +45,18 @@ export function Table({ game, levels, sound, onToggleSound, onMenu }: { game: Ga
   return (
     <div className="table">
       <header className="table__menu">
-        <button className="btn btn--ghost btn--small" onClick={() => onMenu('home')} title="Your game is saved">Menu</button>
+        <button className="btn btn--ghost btn--small" onClick={() => onMenu('home')} title={shared ? 'You can come back to the table' : 'Your game is saved'}>Menu</button>
         <button className="btn btn--ghost btn--small" onClick={onToggleSound} aria-pressed={sound} aria-label={sound ? 'Sound on' : 'Sound off'}>
           {sound ? 'Sound on' : 'Sound off'}
         </button>
         <button className="btn btn--ghost btn--small" onClick={() => onMenu('rules')}>Rules</button>
         {match.rules.joker.enabled && <button className="btn btn--ghost btn--small" onClick={() => onMenu('jokers')}>Jokers</button>}
-        <button className="btn btn--ghost btn--small" onClick={() => onMenu('new')}>New game</button>
+        {!shared && <button className="btn btn--ghost btn--small" onClick={() => onMenu('new')}>New game</button>}
       </header>
 
-      <Opponent match={match} seat={2} thinking={thinking === 2} level={LEVEL_LABEL[levels[2]!]} position="top" />
-      <Opponent match={match} seat={3} thinking={thinking === 3} level={LEVEL_LABEL[levels[3]!]} position="left" />
-      <Opponent match={match} seat={1} thinking={thinking === 1} level={LEVEL_LABEL[levels[1]!]} position="right" />
+      <Opponent match={match} seat={2} thinking={thinking === 2} level={label(2)} position="top" />
+      <Opponent match={match} seat={3} thinking={thinking === 3} level={label(3)} position="left" />
+      <Opponent match={match} seat={1} thinking={thinking === 1} level={label(1)} position="right" />
 
       <main className="center" aria-label="Table">
         <div className="center__top"><Pond match={match} seat={2} /></div>
