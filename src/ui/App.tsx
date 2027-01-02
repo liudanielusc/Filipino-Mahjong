@@ -13,6 +13,7 @@ import { type Progress, addHand, dayKey, loadProgress, saveProgress } from '../c
 import { type Review, reviewHand } from '../coach/review';
 import { type TableGame, loadGame, saveGame } from '../scorer/game';
 import { isCode, readCode, relayUrl } from '../room/link';
+import { type Tourney, loadTourney, saveTourney } from '../tourney/tourney';
 import { type SavedRoom, loadRoom, saveRoom } from '../room/saved';
 import { HomeScreen } from './HomeScreen';
 import { useGame } from './game/useGame';
@@ -25,13 +26,14 @@ import { SetupScreen, type SetupResult } from './setup/SetupScreen';
 import { StatsScreen } from './StatsScreen';
 import { TogetherScreen } from './together/TogetherScreen';
 import { Table } from './table/Table';
+import { TourneyScreen } from './tourney/TourneyScreen';
 import { TutorialScreen } from './tutorial/TutorialScreen';
 import { unlockAudio } from './feedback/sound';
 import { ErrorBoundary } from './ErrorBoundary';
 import { scenarioSession } from './e2e';
 import './styles.css';
 
-type Screen = 'home' | 'setup' | 'game' | 'stats' | 'tutorial' | 'practice' | 'scorer' | 'together';
+type Screen = 'home' | 'setup' | 'game' | 'stats' | 'tutorial' | 'practice' | 'scorer' | 'tourney' | 'together';
 const DEFAULT_LEVELS: Levels = ['medium', 'medium', 'medium', 'medium'];
 
 /** `?seed=` fixes the deal. Only for development and end-to-end test builds (QA-09). */
@@ -86,6 +88,7 @@ export function App({ store }: { store: KeyValueStore }) {
   const [stats, setStats] = useState<Stats>(() => loadStats(store));
   const [progress, setProgressState] = useState<Progress>(() => loadProgress(store));
   const [table, setTableState] = useState<TableGame | null>(() => loadGame(store));
+  const [tourney, setTourneyState] = useState<Tourney | null>(() => loadTourney(store));
   // E2E builds can open the table in an exact scripted position (?scenario=…)
   // the build-time check lets release builds drop the E2E module entirely
   const [scenario] = useState(() => (import.meta.env.DEV || import.meta.env.VITE_E2E === '1' ? scenarioSession(DEFAULT_LEVELS) : null));
@@ -117,6 +120,11 @@ export function App({ store }: { store: KeyValueStore }) {
       }),
     [store],
   );
+
+  const setTourney = (t: Tourney | null) => {
+    setTourneyState(t);
+    saveTourney(store, t);
+  };
 
   const setTable = (g: TableGame | null) => {
     setTableState(g);
@@ -184,6 +192,7 @@ export function App({ store }: { store: KeyValueStore }) {
           onStats={() => setScreen('stats')}
           onScorer={() => setScreen('scorer')}
           scoring={table !== null}
+          onTourney={tourney ? () => setScreen('tourney') : undefined}
           onTogether={RELAY ? () => setScreen('together') : undefined}
           seated={room !== null}
           onRules={() => setRulesFor(PINOY_STANDARD)}
@@ -205,7 +214,8 @@ export function App({ store }: { store: KeyValueStore }) {
       )}
       {screen === 'tutorial' && <TutorialScreen sound={settings.sound} onExit={() => setScreen('home')} onPlay={() => setScreen('setup')} />}
       {screen === 'practice' && <PracticeScreen customPresets={customPresets} progress={progress} onChange={setProgress} onBack={() => setScreen('home')} />}
-      {screen === 'scorer' && <ScorerScreen game={table} customPresets={customPresets} onChange={setTable} onBack={() => setScreen('home')} />}
+      {screen === 'scorer' && <ScorerScreen game={table} customPresets={customPresets} onChange={setTable} onBack={() => setScreen('home')} onTourney={() => setScreen('tourney')} />}
+      {screen === 'tourney' && <TourneyScreen tourney={tourney} customPresets={customPresets} onChange={setTourney} onBack={() => setScreen('home')} />}
       {screen === 'together' && RELAY && (
         // an invitation to another table wins over the one this phone was at
         <TogetherScreen

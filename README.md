@@ -27,6 +27,9 @@ React + TypeScript + Vite + Capacitor.
 - **Score a real game** (`src/scorer/`, `src/ui/scorer/`): keeps score for a table playing with real tiles. A win is entered tile by tile, or as the
   value the table agreed. The app finds the best way to count it under the house rules, says who pays what, tracks the máno, and evens
   everyone out at the end. Units only: nothing in the app handles money.
+- **Tournament night** (`src/tourney/`, `src/ui/tourney/`): two to eight real tables over one to eight rounds. Seats are drawn so people meet new opponents
+  (with 16 players, nobody meets anyone twice in the first three rounds), a table's scores are typed in or kept on its own score sheet, and the last
+  round can seat the best four together. Standings and seats copy as text for a group chat. Saved on the device as `pinoy-mahjong.tourney.v1`.
 - **Statistics** (`src/stats/`, `StatsScreen.tsx`):
   - games, hands, win rate, self-draw share, discard wins, deal-ins, average per hand and per game;
   - best hand, joker usage, máno win rate and longest streak, winning patterns, average game length;

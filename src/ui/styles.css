@@ -476,3 +476,9 @@ button.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px;
 .ask__clear { margin-left: auto; }
 .ask__table { margin: 8px 0; }
 .ask__help { display: inline-grid; justify-items: center; gap: 1px; margin-right: 4px; font-size: 12px; }
+
+/* tournament night */
+.tourney__list { display: grid; gap: 6px; font-size: 14px; }
+.tourney__list textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid var(--gold-soft); border-radius: 8px; background: rgba(0, 0, 0, 0.2); color: inherit; font: inherit; font-size: 16px; }
+.tourney__tables { display: grid; gap: 10px; align-content: start; }
+.tourney__score { width: 96px; font-size: 16px; text-align: right; }

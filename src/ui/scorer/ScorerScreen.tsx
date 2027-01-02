@@ -16,13 +16,15 @@ interface Props {
   customPresets: CustomPreset[];
   onChange: (g: TableGame | null) => void;
   onBack: () => void;
+  /** Several tables at once. */
+  onTourney?: () => void;
 }
 
-export function ScorerScreen({ game, customPresets, onChange, onBack }: Props) {
-  return game ? <Sheet game={game} onChange={onChange} onBack={onBack} /> : <Start customPresets={customPresets} onStart={onChange} onBack={onBack} />;
+export function ScorerScreen({ game, customPresets, onChange, onBack, onTourney }: Props) {
+  return game ? <Sheet game={game} onChange={onChange} onBack={onBack} /> : <Start customPresets={customPresets} onStart={onChange} onBack={onBack} {...(onTourney ? { onTourney } : {})} />;
 }
 
-function Start({ customPresets, onStart, onBack }: { customPresets: CustomPreset[]; onStart: (g: TableGame) => void; onBack: () => void }) {
+function Start({ customPresets, onStart, onBack, onTourney }: { customPresets: CustomPreset[]; onStart: (g: TableGame) => void; onBack: () => void; onTourney?: () => void }) {
   const all = [...PRESETS, ...customPresets.map((c) => c.rules)];
   const [names, setNames] = useState(['', '', '', '']);
   const [rulesId, setRulesId] = useState(all[0]!.id);
@@ -46,13 +48,15 @@ function Start({ customPresets, onStart, onBack }: { customPresets: CustomPreset
           <label className="row"><span>First máno</span><select value={dealer} onChange={(e) => setDealer(Number(e.target.value) as Seat)}>{SEATS.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select></label>
           <p className="stats__small">House rules you saved under New game are in the list too.</p>
           <div className="coach__actions"><button className="btn btn--primary" onClick={() => onStart(newGame(names, all.find((r) => r.id === rulesId)!, dealer))}>Start scoring</button></div>
+          {onTourney && <p className="stats__small">More than one table? <button className="btn btn--small" onClick={onTourney}>Tournament night</button></p>}
         </section>
       </div>
     </div>
   );
 }
 
-function Sheet({ game, onChange, onBack }: { game: TableGame; onChange: (g: TableGame | null) => void; onBack: () => void }) {
+/** One table's sheet. In a tournament it belongs to a table there (`place`), and ending it hands the scores over (`onFinish`). */
+export function Sheet({ game, onChange, onBack, place, onFinish }: { game: TableGame; onChange: (g: TableGame | null) => void; onBack: () => void; place?: string; onFinish?: () => void }) {
   const [view, setView] = useState<'sheet' | 'win' | 'paid' | 'end'>('sheet');
   const state = useMemo(() => stateOf(game), [game]);
   const { names, rules } = game;
@@ -60,12 +64,12 @@ function Sheet({ game, onChange, onBack }: { game: TableGame; onChange: (g: Tabl
   const jai = jaiAlaiActive(rules);
   if (view === 'win') return <WinForm game={game} state={state} onCancel={() => setView('sheet')} onRecord={(wins, doubles) => { onChange(record(game, wins, doubles)); setView('sheet'); }} />;
   if (view === 'paid') return <Paid game={game} onPick={(reason, to, from) => { onChange(addInstant(game, { reason, to, ...(from !== undefined ? { from } : {}) })); setView('sheet'); }} onCancel={() => setView('sheet')} />;
-  if (view === 'end') return <End names={names} balances={state.balances} hands={state.hands.length} onBack={() => setView('sheet')} onEnd={() => onChange(null)} />;
+  if (view === 'end') return <End names={names} balances={state.balances} hands={state.hands.length} onBack={() => setView('sheet')} onEnd={onFinish ?? (() => onChange(null))} {...(onFinish ? { action: 'Use these scores' } : {})} />;
   return (
     <div className="screen scorer">
       <header className="screen__header">
         <button className="btn btn--ghost btn--small" onClick={onBack}>Back</button>
-        <h1>Hand {p.handNumber}</h1>
+        <h1>{place ? `${place}, hand ${p.handNumber}` : `Hand ${p.handNumber}`}</h1>
         <span className="coach__note">{windName(p.prevailingWind)} round · {rules.name}</span>
       </header>
       <div className="scorer__players">
@@ -139,7 +143,7 @@ function Paid({ game, onPick, onCancel }: { game: TableGame; onPick: (reason: In
   );
 }
 
-function End({ names, balances, hands, onBack, onEnd }: { names: string[]; balances: number[]; hands: number; onBack: () => void; onEnd: () => void }) {
+function End({ names, balances, hands, onBack, onEnd, action = 'Finish and clear the sheet' }: { action?: string; names: string[]; balances: number[]; hands: number; onBack: () => void; onEnd: () => void }) {
   const order = [...SEATS].sort((a, b) => balances[b]! - balances[a]!);
   const pays = settleUp(balances);
   return (
@@ -157,7 +161,7 @@ function End({ names, balances, hands, onBack, onEnd }: { names: string[]; balan
         <section className="panel">
           <h2>To even out the chips</h2>
           {pays.length ? <ul className="scorer__pays">{pays.map((x) => <li key={`${x.from}${x.to}`}><span>{names[x.from]} gives {names[x.to]}</span><strong>{units(x.amount)}</strong></li>)}</ul> : <p className="stats__small">Everyone is even.</p>}
-          <div className="coach__actions"><button className="btn btn--primary" onClick={onEnd}>Finish and clear the sheet</button></div>
+          <div className="coach__actions"><button className="btn btn--primary" onClick={onEnd}>{action}</button></div>
         </section>
       </div>
     </div>
