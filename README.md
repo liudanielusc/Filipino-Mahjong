@@ -133,6 +133,7 @@ npm test            # Vitest unit tests (engine only, no DOM)
 npm run typecheck
 $env:FUZZ_HANDS='10000'; npm run fuzz   # long simulation (about 5 minutes); default is 300 hands
 npm run dev         # placeholder page at http://localhost:5173
+npm run table-night  # play together on one Wi-Fi: serves the game to every phone at home (relay/README.md)
 ```
 
 ## Layout

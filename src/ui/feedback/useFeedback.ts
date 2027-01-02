@@ -5,12 +5,14 @@ import { useEffect, useRef, useState } from 'react';
 import type { MatchState } from '../../engine/match';
 import { buildTileSet } from '../../rules/tileset';
 import { INSTANT_LABELS } from '../../rules/labels';
-import { SEAT_NAMES, kindName, METHOD_LABEL } from '../format';
+import { kindName, METHOD_LABEL } from '../format';
+import { useSeatNames } from '../names';
 import { HUMAN } from '../game/driver';
 import { buzz } from './haptics';
 import { type Cue, play } from './sound';
 
 export function useFeedback(match: MatchState, sound: boolean): string {
+  const names = useSeatNames();
   const prev = useRef<MatchState | null>(null);
   const [announcement, setAnnouncement] = useState('');
 
@@ -31,7 +33,7 @@ export function useFeedback(match: MatchState, sound: boolean): string {
         const human = last.result.wins.some((w) => w.seat === HUMAN);
         cues.push(human ? 'win' : 'lose');
         if (human) buzz('success');
-        says.push(last.result.wins.map((w) => `${SEAT_NAMES[w.seat]} ${w.seat === HUMAN ? 'win' : 'wins'} by ${METHOD_LABEL[w.method]}`).join('. '));
+        says.push(last.result.wins.map((w) => `${names[w.seat]} ${w.seat === HUMAN ? 'win' : 'wins'} by ${METHOD_LABEL[w.method]}`).join('. '));
       } else {
         cues.push('draw');
         says.push('The wall ran out. The hand is a draw.');
@@ -41,20 +43,20 @@ export function useFeedback(match: MatchState, sound: boolean): string {
     } else if (match.phase === 'playing') {
       if (h.tableDiscards > (before.phase === 'playing' ? b.tableDiscards : 0) && h.lastDiscard) {
         cues.push('discard');
-        if (h.lastDiscard.seat !== HUMAN) says.push(`${SEAT_NAMES[h.lastDiscard.seat]} discarded ${name(h.lastDiscard.tile)}.`);
+        if (h.lastDiscard.seat !== HUMAN) says.push(`${names[h.lastDiscard.seat]} discarded ${name(h.lastDiscard.tile)}.`);
       }
       h.players.forEach((p, seat) => {
         const old = b.players[seat]!;
         if (before.phase === 'playing' && p.melds.length > old.melds.length) {
           cues.push('claim');
           const m = p.melds.at(-1)!;
-          says.push(`${SEAT_NAMES[seat]}: ${m.type}${m.type === 'secret' ? '' : ` of ${name(m.tiles[0]!)}`}.`);
+          says.push(`${names[seat]}: ${m.type}${m.type === 'secret' ? '' : ` of ${name(m.tiles[0]!)}`}.`);
         }
       });
       if (before.phase === 'playing' && h.ledger.length > b.ledger.length) {
         const p = h.ledger.at(-1)!;
         cues.push('instant');
-        if (p.reason !== 'win' && p.reason !== 'jaiAlai') says.push(`${SEAT_NAMES[p.to]} is paid for ${INSTANT_LABELS[p.reason].name}.`);
+        if (p.reason !== 'win' && p.reason !== 'jaiAlai') says.push(`${names[p.to]} is paid for ${INSTANT_LABELS[p.reason].name}.`);
       }
       const myTurnNow = h.step === 'turn' && h.turn === HUMAN;
       const myTurnBefore = before.phase === 'playing' && b.step === 'turn' && b.turn === HUMAN;
@@ -71,7 +73,7 @@ export function useFeedback(match: MatchState, sound: boolean): string {
 
     if (sound) for (const c of [...new Set(cues)]) play(c);
     if (says.length) setAnnouncement(says.join(' '));
-  }, [match, sound]);
+  }, [match, sound, names]);
 
   return announcement;
 }

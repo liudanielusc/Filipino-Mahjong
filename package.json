@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "fuzz": "vitest run tests/sim",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "table-night": "node scripts/table-night.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^8.7.2",

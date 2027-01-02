@@ -3,7 +3,8 @@
 import type { Action } from '../../engine/hand';
 import type { MatchState } from '../../engine/match';
 import type { TileId } from '../../rules/tileset';
-import { SEAT_NAMES, kindName } from '../format';
+import { kindName } from '../format';
+import { useSeatNames } from '../names';
 import { Tile } from '../tiles/Tile';
 import { useTiles } from './pieces';
 import type { Seat } from '../../engine/seating';
@@ -19,13 +20,14 @@ export interface ActionBarProps {
 
 export function ActionBar({ match, legal, selected, thinking, onAct, onPreview }: ActionBarProps) {
   const { kind } = useTiles(match);
+  const names = useSeatNames();
   const h = match.hand;
   const of = <T extends Action['type']>(type: T) => legal.filter((a): a is Extract<Action, { type: T }> => a.type === type);
 
   if (match.phase !== 'playing') return <div className="actions" />;
 
   if (legal.length === 0) {
-    const who = thinking !== null ? `${SEAT_NAMES[thinking]} is ${h.step === 'claims' ? 'deciding' : 'playing'}…` : '';
+    const who = thinking !== null ? `${names[thinking]} is ${h.step === 'claims' ? 'deciding' : 'playing'}…` : '';
     return (
       <div className="actions actions--idle" aria-live="polite">
         <span className="actions__status">{who}</span>
@@ -35,7 +37,7 @@ export function ActionBar({ match, legal, selected, thinking, onAct, onPreview }
 
   if (h.step === 'claims' && h.claim) {
     const claimKind = kind(h.claim.tile);
-    const label = h.claim.kind === 'rob' ? `${SEAT_NAMES[h.claim.from]} is adding to a pung` : `${SEAT_NAMES[h.claim.from]} discarded`;
+    const label = h.claim.kind === 'rob' ? `${names[h.claim.from]} is adding to a pung` : `${names[h.claim.from]} discarded`;
     return (
       <div className="actions actions--claim" role="group" aria-label="Claim the discard?">
         <span className="actions__status">

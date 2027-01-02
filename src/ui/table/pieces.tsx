@@ -6,7 +6,8 @@ import { describeProgress, jaiAlaiActive } from '../../engine/progression';
 import type { Seat } from '../../engine/seating';
 import { drawableLeft } from '../../engine/wall';
 import { buildTileSet, type TileId } from '../../rules/tileset';
-import { SEAT_NAMES, kindName, units, windGlyph, windName } from '../format';
+import { kindName, units, windGlyph, windName } from '../format';
+import { useSeatNames } from '../names';
 import { Tile, type TileSize } from '../tiles/Tile';
 
 export function useTiles(match: MatchState) {
@@ -17,6 +18,7 @@ export function useTiles(match: MatchState) {
 }
 
 export function SeatBadge({ match, seat, thinking, level }: { match: MatchState; seat: Seat; thinking: boolean; level?: string }) {
+  const names = useSeatNames();
   const h = match.hand;
   const wind = h.seatWinds[seat]!;
   const dealer = h.dealer === seat;
@@ -25,7 +27,7 @@ export function SeatBadge({ match, seat, thinking, level }: { match: MatchState;
     <div
       role="group"
       className={`seat-badge${active ? ' seat-badge--active' : ''}`}
-      aria-label={`${SEAT_NAMES[seat]}, ${windName(wind)} seat${dealer ? ', máno' : ''}${active ? ', to play' : ''}`}
+      aria-label={`${names[seat]}, ${windName(wind)} seat${dealer ? ', máno' : ''}${active ? ', to play' : ''}`}
       aria-current={active ? 'step' : undefined}
     >
       {active && <span className="seat-badge__turn" aria-hidden="true">▶</span>}
@@ -34,7 +36,7 @@ export function SeatBadge({ match, seat, thinking, level }: { match: MatchState;
       </span>
       <span className="seat-badge__text">
         <span className="seat-badge__name">
-          {SEAT_NAMES[seat]}
+          {names[seat]}
           {level && <span className="seat-badge__level">{level}</span>}
         </span>
         <span className="seat-badge__meta">
@@ -94,9 +96,10 @@ export function Flowers({ match, seat, max = 8 }: { match: MatchState; seat: Sea
 
 export function Pond({ match, seat }: { match: MatchState; seat: Seat }) {
   const { kind, isJoker } = useTiles(match);
+  const names = useSeatNames();
   const last = match.hand.lastDiscard;
   return (
-    <div role="group" className={`pond pond--seat${seat}`} aria-label={seat === 0 ? 'Your discards' : `${SEAT_NAMES[seat]}’s discards`}>
+    <div role="group" className={`pond pond--seat${seat}`} aria-label={seat === 0 ? 'Your discards' : `${names[seat]}’s discards`}>
       {match.hand.players[seat]!.discards.map((t) => (
         <Tile key={t} size="pond" kind={kind(t)} joker={isJoker(t)} latest={last?.tile === t && last.seat === seat} />
       ))}
@@ -132,9 +135,10 @@ export function CenterDial({ match }: { match: MatchState }) {
 
 /** A compact opponent: badge, hidden hand size, melds and flowers. */
 export function Opponent({ match, seat, thinking, level, position }: { match: MatchState; seat: Seat; thinking: boolean; level: string; position: 'left' | 'top' | 'right' }) {
+  const names = useSeatNames();
   const p = match.hand.players[seat]!;
   return (
-    <section className={`opponent opponent--${position}`} aria-label={SEAT_NAMES[seat]}>
+    <section className={`opponent opponent--${position}`} aria-label={names[seat]}>
       <SeatBadge match={match} seat={seat} thinking={thinking} level={level} />
       <div className="opponent__hand" aria-label={`${p.concealed.length} tiles in hand`}>
         <Tile size="mini" />

@@ -4,6 +4,7 @@
 import { defineConfig } from '@playwright/test';
 
 const PORT = 4174;
+const RELAY_PORT = 4175;
 const iphone = (width: number, height: number) => ({ viewport: { width, height }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
 
 export default defineConfig({
@@ -21,13 +22,13 @@ export default defineConfig({
     actionTimeout: 15_000, // a click that cannot land (e.g. covered element) fails fast instead of hanging
     screenshot: 'only-on-failure',
   },
-  webServer: {
+  webServer: [{ command: `node relay/local.mjs --port ${RELAY_PORT}`, port: RELAY_PORT, reuseExistingServer: !process.env.CI }, {
     command: `npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port ${PORT} --strictPort`,
-    env: { VITE_E2E: '1' },
+    env: { VITE_E2E: '1', VITE_RELAY_URL: `ws://localhost:${RELAY_PORT}` },
     port: PORT,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-  },
+  }],
   // landscape sizes; safe areas are simulated per project in the layout tests
   projects: [
     { name: 'iphone-se', use: iphone(667, 375), metadata: { safe: '0,0,0,0' } },
