@@ -1,0 +1,3 @@
+Todas! is a traditional tile-based strategy game (Filipino mahjong) for one player against three computer opponents. There is no account, network access, purchase, advertising or wagering. "Units" are mahjong points: the losers of a hand give points to the winner, as in the table game. Points have no value outside the game and reset with each new game.
+
+To try a hand: tap New game, then Start game. Tap a tile, then tap it again to discard. When a win or claim is possible, a button appears above your tiles. "How to play" opens a guided tutorial. The app is landscape only.

@@ -2,7 +2,7 @@
 // web view, from the production build with the E2E hooks (seeded deals, simulated safe areas).
 // Run on macOS so the Chinese tile glyphs use the same system fonts as iPhone (PingFang / Songti):
 //   npx playwright install webkit && npx playwright test -c playwright.store.config.ts
-// Output: store/screenshots/<project>/*.png; then `python scripts/flatten-screenshots.py` (Apple refuses alpha). Manual workflow: .github/workflows/store-screenshots.yml
+// Output: store/raw/<project>/*.png, which scripts/store/frame.mjs turns into the store pictures. Workflow: .github/workflows/store-screenshots.yml
 import { defineConfig } from '@playwright/test';
 
 const PORT = 4175;

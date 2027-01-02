@@ -1,0 +1,178 @@
+{
+ "app": "Todas! Filipino Mahjong",
+ "bundleId": "io.github.liudanielusc.pinoymahjong",
+ "category": "Games: Board and Card",
+ "price": "Free",
+ "goesWith": "the next build made from `main`, version 1.0.0, build 2. Build 1 (30 December 2026, TestFlight) has none of the scoring, tournament or coach screens; its page is in `store/builds/1.0.0-1/`.",
+ "warning": "Before this goes to Apple, the public privacy policy needs the new wording in `store/privacy-draft.md`.",
+ "icon": "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+ "theme": {
+  "background": "radial-gradient(90% 130% at 50% 30%, #ffd15c 0%, #f79a2b 52%, #d85f18 100%)",
+  "ink": "#2c1302",
+  "accent": "#064f38",
+  "soft": "#4a2506",
+  "rim": "rgba(60,20,0,.35)",
+  "shadow": "rgba(80,25,0,.5)",
+  "bar": "#0a4633",
+  "barInk": "#ffffff"
+ },
+ "sets": [
+  {
+   "name": "iphone-medium",
+   "width": 2622,
+   "height": 1206,
+   "slot": "iPhone with Dynamic Island, medium display, the required one"
+  },
+  {
+   "name": "iphone-large",
+   "width": 2868,
+   "height": 1320,
+   "slot": "iPhone with Dynamic Island, large display"
+  },
+  {
+   "name": "iphone-duo-outer",
+   "width": 2034,
+   "height": 1398,
+   "phone": 800,
+   "slot": "iPhone Duo, outer display"
+  },
+  {
+   "name": "iphone-duo-inner",
+   "width": 2853,
+   "height": 2007,
+   "phone": 800,
+   "slot": "iPhone Duo, inner display"
+  }
+ ],
+ "watch": [
+  "src/ui/**/*Screen.tsx"
+ ],
+ "notScreens": {
+  "src/ui/HomeScreen.tsx": "the menu"
+ },
+ "features": [
+  {
+   "id": "table",
+   "screens": [
+    "src/ui/table/Table.tsx",
+    "src/ui/table/ActionBar.tsx"
+   ],
+   "says": "Three computer opponents at Easy, Medium or Hard"
+  },
+  {
+   "id": "winning-hand",
+   "screens": [
+    "src/ui/result/ResultModal.tsx"
+   ],
+   "says": "a clear breakdown of every winning hand"
+  },
+  {
+   "id": "score-a-real-game",
+   "screens": [
+    "src/ui/scorer/ScorerScreen.tsx",
+    "src/ui/scorer/WinForm.tsx"
+   ],
+   "says": "Enter the winning hand tile by tile"
+  },
+  {
+   "id": "tournament-night",
+   "screens": [
+    "src/ui/tourney/TourneyScreen.tsx"
+   ],
+   "says": "Tournament night: seats and rounds for 8 to 32 players"
+  },
+  {
+   "id": "ask-the-coach",
+   "screens": [
+    "src/ui/practice/AskScreen.tsx"
+   ],
+   "says": "Ask the coach about any hand"
+  },
+  {
+   "id": "practice",
+   "screens": [
+    "src/ui/practice/PracticeScreen.tsx",
+    "src/ui/practice/ReviewModal.tsx"
+   ],
+   "says": "Daily problems, a review after your hands"
+  },
+  {
+   "id": "house-rules",
+   "screens": [
+    "src/ui/setup/SetupScreen.tsx"
+   ],
+   "says": "Play without the joker, choose the scoring table"
+  },
+  {
+   "id": "tutorial",
+   "screens": [
+    "src/ui/tutorial/TutorialScreen.tsx"
+   ],
+   "says": "An interactive tutorial"
+  },
+  {
+   "id": "statistics",
+   "screens": [
+    "src/ui/StatsScreen.tsx"
+   ],
+   "unsold": "useful, but nobody downloads a game for it"
+  },
+  {
+   "id": "shared-tables",
+   "screens": [
+    "src/ui/together/TogetherScreen.tsx"
+   ],
+   "unsold": "switched off in the builds that go to Apple, so the page may not promise it"
+  }
+ ],
+ "shots": [
+  {
+   "file": "01-table",
+   "feature": "table",
+   "title": "Filipino mahjong, *the way it's played at home*",
+   "sub": "16 tiles, flowers, a flipped joker, and the máno keeping the deal"
+  },
+  {
+   "file": "02-score-a-real-game",
+   "feature": "score-a-real-game",
+   "title": "Playing with real tiles? *Let it keep the score*",
+   "sub": "Enter the winning hand and see who pays what, under your house rules"
+  },
+  {
+   "file": "03-ask-the-coach",
+   "feature": "ask-the-coach",
+   "title": "Which tile would you throw? *Ask the coach*",
+   "sub": "Any hand, even one from a real table"
+  },
+  {
+   "file": "04-winning-hand",
+   "feature": "winning-hand",
+   "title": "Tódas! *See what every hand is worth*",
+   "sub": "Ambitions, flowers and the máno, counted for you"
+  },
+  {
+   "file": "05-tournament-night",
+   "feature": "tournament-night",
+   "title": "Tournament night *for 8 to 32 players*",
+   "sub": "Seats, rounds and standings, all on one phone"
+  },
+  {
+   "file": "06-house-rules",
+   "feature": "house-rules",
+   "title": "*Your house rules*, saved",
+   "sub": "With or without the joker, Pinoy or Visayan style"
+  },
+  {
+   "file": "07-claim",
+   "feature": "table",
+   "title": "Chow, pung, kang: *never miss a call*",
+   "sub": "Your choices appear right away"
+  },
+  {
+   "file": "08-tutorial",
+   "feature": "tutorial",
+   "title": "New to it? *Learn by playing*",
+   "sub": "A guided hand, one step at a time"
+  }
+ ]
+}
